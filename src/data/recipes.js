@@ -1,0 +1,133 @@
+// Machines (GregTech-lite) and their recipes. Equations are the real chemistry;
+// quantities in-game are simplified for fun.
+//
+// Inputs: [id, count] or [id, count, altId] (alt = crushed ore accepted instead).
+// '#fuel' = any fuel item (coal or charcoal).
+
+export const FUELS = ['coal', 'charcoal'];
+
+export const MACHINES = [
+  { id: 'furnace', name: 'Furnace', real: 'Bloomery / kiln', cost: [['limestone', 8], ['clay', 6]], coins: 0,
+    desc: 'A simple fuel-fired furnace. Burns coal or charcoal to smelt ores, fire clay and bake limestone.',
+    wiki: 'Bloomery' },
+  { id: 'alloy', name: 'Alloy Smelter', real: 'Crucible furnace', cost: [['brick', 10], ['copper', 4]], coins: 20,
+    desc: 'Melts metals together into alloys.', wiki: 'Bronze' },
+  { id: 'crusher', name: 'Crusher', real: 'Jaw / cone crusher', cost: [['bronze', 6], ['brick', 4]], coins: 40,
+    desc: 'Crushes ore to free more mineral from the waste rock. 1 ore → 2 crushed ore. (Ore doubling!)', wiki: 'Crusher' },
+  { id: 'blast', name: 'Blast Furnace', real: 'Blast & arc furnace', cost: [['brick', 20], ['bronze', 6], ['quicklime', 4]], coins: 80,
+    desc: 'A tall furnace with a hot air blast. Reduces iron ore to iron and handles the hottest reductions.', wiki: 'Blast_furnace' },
+  { id: 'assembler', name: 'Assembler', real: 'Workshop', cost: [['iron', 6], ['bronze', 4], ['copper', 4]], coins: 100,
+    desc: 'Builds parts: wire, motors, circuits and batteries.', wiki: null },
+  { id: 'pump', name: 'Water Pump', real: 'Well pump', cost: [['bronze', 4], ['copper', 4], ['brick', 4]], coins: 40,
+    desc: 'Pumps groundwater for chemistry and electrolysis.', wiki: 'Water' },
+  { id: 'electrolyzer', name: 'Electrolyzer', real: 'Electrolysis cells', cost: [['steel', 6], ['wire', 8], ['glass', 4]], coins: 300,
+    desc: 'Drives non-spontaneous reactions with electric current: splits water, salt and alumina.', wiki: 'Electrolysis_of_water' },
+  { id: 'chem', name: 'Chemical Reactor', real: 'Lead-lined reactor', cost: [['steel', 6], ['lead', 6], ['glass', 6]], coins: 300,
+    desc: 'Lead-lined vessel for acids, bases and chlorination.', wiki: 'Contact_process' },
+  { id: 'hpht', name: 'HPHT Press', real: 'Belt / cubic press', cost: [['steel', 10], ['wc', 4], ['motor', 2]], coins: 1000,
+    desc: 'Squeezes graphite at ~5 GPa and ~1500 °C between tungsten carbide anvils until it becomes diamond.', wiki: 'Synthetic_diamond' },
+  { id: 'launchpad', name: 'Launch Pad', real: 'Launch complex', cost: [['steel', 16], ['brick', 24], ['quicklime', 8]], coins: 800,
+    desc: 'Concrete pad and tower for rockets. Rockets themselves are unlocked in the Lab.', wiki: null, noRecipes: true }
+];
+
+export const RECIPES = [
+  // Furnace
+  { id: 'brick', m: 'furnace', in: [['clay', 2], ['#fuel', 1]], out: [['brick', 2]], t: 3,
+    eq: 'Al2Si2O5(OH)4 → Al2Si2O7 + 2H2O', note: 'Firing drives water out of clay and fuses it into ceramic.' },
+  { id: 'charcoal', m: 'furnace', in: [['wood', 2]], out: [['charcoal', 1]], t: 3,
+    eq: '(C6H10O5)n → C + H2O + gases', note: 'Pyrolysis: heating wood with little oxygen leaves nearly pure carbon.' },
+  { id: 'smelt_cu', m: 'furnace', in: [['malachite', 1, 'crushed_malachite'], ['#fuel', 1]], out: [['copper', 2]], t: 4,
+    eq: 'Cu2CO3(OH)2 → 2CuO + CO2 + H2O; 2CuO + C → 2Cu + CO2', note: 'Heat breaks malachite into copper oxide; carbon steals the oxygen.' },
+  { id: 'smelt_sn', m: 'furnace', in: [['cassiterite', 1, 'crushed_cassiterite'], ['#fuel', 1]], out: [['tin', 1]], t: 4,
+    eq: 'SnO2 + C → Sn + CO2', note: 'Carbon reduces tin oxide to metal.' },
+  { id: 'smelt_pb', m: 'furnace', in: [['galena', 1, 'crushed_galena'], ['#fuel', 1]], out: [['lead', 1]], t: 4,
+    eq: '2PbS + 3O2 → 2PbO + 2SO2; PbO + C → Pb + CO', note: 'Roast the sulfide in air, then reduce the oxide with carbon.' },
+  { id: 'glass', m: 'furnace', in: [['sand', 2], ['#fuel', 1]], out: [['glass', 1]], t: 4,
+    eq: 'SiO2 (crystal) → SiO2 (glass)', note: 'Melt silica and cool it fast so it can\'t re-crystallize.' },
+  { id: 'quicklime', m: 'furnace', in: [['limestone', 1], ['#fuel', 1]], out: [['quicklime', 1]], t: 3,
+    eq: 'CaCO3 → CaO + CO2', note: 'Calcination at ~900 °C, like a lime kiln.' },
+
+  // Alloy smelter
+  { id: 'bronze', m: 'alloy', in: [['copper', 3], ['tin', 1]], out: [['bronze', 4]], t: 4,
+    eq: '3Cu + Sn → bronze alloy', note: 'Tin atoms dissolve into the copper lattice and stiffen it.' },
+
+  // Crusher (ore doubling)
+  { id: 'crush_malachite', m: 'crusher', in: [['malachite', 1]], out: [['crushed_malachite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_cassiterite', m: 'crusher', in: [['cassiterite', 1]], out: [['crushed_cassiterite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_hematite', m: 'crusher', in: [['hematite', 1]], out: [['crushed_hematite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_galena', m: 'crusher', in: [['galena', 1]], out: [['crushed_galena', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_bauxite', m: 'crusher', in: [['bauxite', 1]], out: [['crushed_bauxite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_wolframite', m: 'crusher', in: [['wolframite', 1]], out: [['crushed_wolframite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_spodumene', m: 'crusher', in: [['spodumene', 1]], out: [['crushed_spodumene', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_ilmenite', m: 'crusher', in: [['ilmenite', 1]], out: [['crushed_ilmenite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_kamacite', m: 'crusher', in: [['kamacite', 1]], out: [['crushed_kamacite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_quartz', m: 'crusher', in: [['quartz', 1]], out: [['sand', 3]], t: 2, eq: 'mechanical: no reaction', note: 'Pure quartz sand for glass.' },
+
+  // Blast furnace
+  { id: 'iron', m: 'blast', in: [['hematite', 1, 'crushed_hematite'], ['#fuel', 1], ['limestone', 1]], out: [['iron', 2]], t: 5,
+    eq: 'Fe2O3 + 3CO → 2Fe + 3CO2', note: 'Coke burns to CO, which reduces the ore. Limestone flux carries impurities off as slag.' },
+  { id: 'steel', m: 'blast', in: [['iron', 2], ['#fuel', 1]], out: [['steel', 2]], t: 6,
+    eq: 'Fe + C → Fe–C (0.2–2% C)', note: 'Cementation: carbon slowly diffuses into hot iron, turning it into steel.' },
+  { id: 'silicon', m: 'blast', in: [['quartz', 1], ['#fuel', 2]], out: [['silicon', 1]], t: 6,
+    eq: 'SiO2 + 2C → Si + 2CO', note: 'Real plants use an electric arc furnace at ~2000 °C.' },
+  { id: 'tungsten', m: 'blast', in: [['wo3', 1], ['hydrogen', 3]], out: [['tungsten', 1]], t: 6,
+    eq: 'WO3 + 3H2 → W + 3H2O', note: 'Hydrogen strips oxygen from tungsten oxide, leaving metal powder.' },
+  { id: 'wc', m: 'blast', in: [['tungsten', 1], ['graphite', 1]], out: [['wc', 1]], t: 6,
+    eq: 'W + C → WC', note: 'Carburizing tungsten at 1400–2000 °C.' },
+  { id: 'nickel', m: 'blast', in: [['kamacite', 1, 'crushed_kamacite'], ['#fuel', 1]], out: [['iron', 1], ['nickel', 1]], t: 6,
+    eq: 'Fe–Ni metal → Fe + Ni', note: 'Simplified: real nickel refining uses carbonyl or electrolytic methods.' },
+
+  // Assembler
+  { id: 'wire', m: 'assembler', in: [['copper', 1]], out: [['wire', 3]], t: 2, eq: 'Cu (drawn into wire)', note: 'Wire drawing through smaller and smaller dies.' },
+  { id: 'motor', m: 'assembler', in: [['iron', 2], ['wire', 4]], out: [['motor', 1]], t: 5, eq: 'F = I·L × B', note: 'Current in a magnetic field feels a force — the Lorentz force spins the shaft.' },
+  { id: 'circuit', m: 'assembler', in: [['silicon', 1], ['wire', 2], ['gold', 1], ['glass', 1]], out: [['circuit', 1]], t: 6,
+    eq: 'Si chips + Cu traces + Au contacts', note: 'Glass fiber board, copper traces, gold contacts, silicon chips.' },
+  { id: 'pbcell', m: 'assembler', in: [['lead', 2], ['h2so4', 1]], out: [['pbcell', 1]], t: 5,
+    eq: 'Pb + PbO2 + 2H2SO4 ⇌ 2PbSO4 + 2H2O', note: 'Discharging turns both plates into lead sulfate; charging reverses it.' },
+  { id: 'licell', m: 'assembler', in: [['li2co3', 1], ['graphite', 1], ['aluminium', 1], ['copper', 1], ['iron', 1]], out: [['licell', 1]], t: 6,
+    eq: 'LiC6 + FePO4 ⇌ C6 + LiFePO4', note: 'LFP chemistry: Li⁺ moves between graphite and iron phosphate. Al and Cu foils collect current.' },
+  { id: 'rubylaser', m: 'assembler', in: [['ruby', 1], ['glass', 1], ['circuit', 1], ['wire', 2]], out: [['rubylaser', 1]], t: 8,
+    eq: 'Cr³⁺ in Al2O3 → 694 nm light', note: 'Chromium ions in the ruby are pumped by a flash lamp and emit red light.' },
+  { id: 'fusioncell', m: 'assembler', in: [['he3', 2], ['titanium', 1], ['circuit', 1]], out: [['fusioncell', 1]], t: 10,
+    eq: '^3He + ^2H → ^4He + p + 18.3 MeV', note: 'Mostly charged products, so little neutron radiation.' },
+  { id: 'ptcat', m: 'assembler', in: [['platinum', 2], ['steel', 1]], out: [['ptcat', 1]], t: 6,
+    eq: 'Pt surface lowers activation energy', note: 'A catalyst speeds a reaction without being consumed.' },
+
+  // Water pump
+  { id: 'pump_water', m: 'pump', in: [], out: [['water', 1]], t: 2, eq: 'H2O (groundwater)', note: 'Free water, just slow.' },
+
+  // Electrolyzer
+  { id: 'split_water', m: 'electrolyzer', in: [['water', 2]], out: [['hydrogen', 2], ['oxygen', 1]], t: 4,
+    eq: '2H2O → 2H2 + O2', note: 'Hydrogen bubbles at the cathode, oxygen at the anode.' },
+  { id: 'chloralkali', m: 'electrolyzer', in: [['halite', 2], ['water', 2]], out: [['naoh', 2], ['chlorine', 1], ['hydrogen', 1]], t: 5,
+    eq: '2NaCl + 2H2O → 2NaOH + Cl2 + H2', note: 'Chloralkali process: electrolysis of brine.' },
+  { id: 'downs', m: 'electrolyzer', in: [['halite', 2]], out: [['sodium', 2], ['chlorine', 1]], t: 5,
+    eq: '2NaCl (molten) → 2Na + Cl2', note: 'Downs cell: molten salt, so sodium metal forms instead of NaOH.' },
+  { id: 'hallheroult', m: 'electrolyzer', in: [['alumina', 1], ['graphite', 1]], out: [['aluminium', 2]], t: 6,
+    eq: '2Al2O3 + 3C → 4Al + 3CO2', note: 'Hall–Héroult: alumina dissolved in molten cryolite, carbon anodes burn away.' },
+
+  // Chemical reactor
+  { id: 'h2so4', m: 'chem', in: [['sulfur', 1], ['oxygen', 1], ['water', 1]], out: [['h2so4', 1]], t: 5,
+    eq: 'S + O2 → SO2; 2SO2 + O2 → 2SO3; SO3 + H2O → H2SO4', note: 'Contact process (catalyst: V2O5, originally platinum).' },
+  { id: 'rubber', m: 'chem', in: [['latex', 2], ['sulfur', 1]], out: [['rubber', 2]], t: 5,
+    eq: '(C5H8)n + S → cross-linked rubber', note: 'Vulcanization: sulfur bridges tie the polymer chains together.' },
+  { id: 'bayer', m: 'chem', in: [['bauxite', 1, 'crushed_bauxite'], ['naoh', 1]], out: [['alumina', 1]], t: 5,
+    eq: 'Al(OH)3 + NaOH → NaAl(OH)4; 2Al(OH)3 → Al2O3 + 3H2O', note: 'Bayer process: caustic soda dissolves the aluminium, leaving iron-rich "red mud".' },
+  { id: 'li2co3', m: 'chem', in: [['spodumene', 1, 'crushed_spodumene'], ['h2so4', 1]], out: [['li2co3', 1]], t: 6,
+    eq: 'LiAlSi2O6 + H2SO4 → Li2SO4 (+ Na2CO3) → Li2CO3', note: 'Acid roast leaches lithium sulfate; soda ash precipitates the carbonate.' },
+  { id: 'wo3', m: 'chem', in: [['wolframite', 1, 'crushed_wolframite'], ['naoh', 2]], out: [['wo3', 1]], t: 6,
+    eq: 'FeWO4 + 2NaOH → Na2WO4 + Fe(OH)2 → … → WO3', note: 'Digest the ore with caustic soda, then precipitate and roast tungsten oxide.' },
+  { id: 'ticl4', m: 'chem', in: [['ilmenite', 1, 'crushed_ilmenite'], ['chlorine', 2], ['#fuel', 1]], out: [['ticl4', 1]], t: 6,
+    eq: '2FeTiO3 + 7Cl2 + 6C → 2TiCl4 + 2FeCl3 + 6CO', note: 'Chloride process: chlorine and carbon turn titanium oxide into volatile TiCl₄.' },
+  { id: 'titanium', m: 'chem', in: [['ticl4', 1], ['sodium', 4]], out: [['titanium', 1], ['halite', 3]], t: 8,
+    eq: 'TiCl4 + 4Na → Ti + 4NaCl', note: 'Hunter process (1910) — and you get most of your salt back!' },
+
+  // HPHT press
+  { id: 'syndiamond', m: 'hpht', in: [['graphite', 4]], out: [['syndiamond', 1]], t: 12,
+    eq: 'C (graphite) → C (diamond)', note: '~5 GPa and ~1500 °C with a molten metal catalyst.' }
+];
+
+export const RECIPE_BY_ID = {};
+RECIPES.forEach(function (r) { RECIPE_BY_ID[r.id] = r; });
+export const MACHINE_BY_ID = {};
+MACHINES.forEach(function (m) { MACHINE_BY_ID[m.id] = m; });
