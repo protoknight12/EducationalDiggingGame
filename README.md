@@ -37,6 +37,7 @@ npm test             # data integrity + progression reachability
 python3 tests/play.py      # headless gameplay test (needs Playwright + Chrome)
 python3 tests/persist.py   # save/load, hazards, travel
 python3 tests/browser.py   # screenshots of every screen
+python3 tests/jetpack.py   # measures touch → jetpack response time
 ```
 
 ## Credits

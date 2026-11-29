@@ -51,7 +51,7 @@ export function initTouch(root, onFirstTouch) {
   const held = {};
   function hit(x, y) {
     for (let i = 0; i < rects.length; i++) {
-      const q = rects[i].r, pad = 8;
+      const q = rects[i].r, pad = rects[i].name === 'up' ? 16 : 8; // generous target for the jetpack
       if (x >= q.left - pad && x <= q.right + pad && y >= q.top - pad && y <= q.bottom + pad) return rects[i];
     }
     return null;
@@ -65,7 +65,13 @@ export function initTouch(root, onFirstTouch) {
       if (h) now[h.name] = h.b;
     }
     ['left', 'right', 'down', 'up'].forEach(function (k) { input[k] = !!now[k]; });
-    for (const k in now) if (!held[k] && ['left', 'right', 'down', 'up'].indexOf(k) < 0) input.pressed[k] = true;
+    let fresh = false;
+    for (const k in now) {
+      if (held[k]) continue;
+      fresh = true;
+      if (['left', 'right', 'down', 'up'].indexOf(k) < 0) input.pressed[k] = true;
+    }
+    if (fresh && navigator.vibrate) { try { navigator.vibrate(8); } catch (err) { /* not allowed */ } }
     btns.forEach(function (b) { const n = b.getAttribute('data-btn'); if (now[n]) b.classList.add('on'); else b.classList.remove('on'); });
     for (const k in held) delete held[k];
     for (const k in now) held[k] = true;

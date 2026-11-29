@@ -251,13 +251,14 @@ function frame(t) {
   let dt = lastT ? now - lastT : 1 / 60;
   lastT = now;
   if (dt > 0.1) dt = 0.1;
+  // input + physics always run every frame (keeps controls snappy);
+  // low-effects mode only halves how often we draw
+  update(dt);
   if (G.st.settings.lowfx) {
     acc += dt;
     if (acc < 1 / 31) return;
-    dt = Math.min(0.1, acc); acc = 0;
-  }
-  update(dt);
-  render(G, dt);
+    render(G, Math.min(0.1, acc)); acc = 0;
+  } else render(G, dt);
   hudT -= dt;
   if (hudT <= 0 && G.started) { hudT = 0.1; updateHud(G); }
   // auto low-effects on slow devices

@@ -248,7 +248,7 @@ export function updatePlayer(G, dt) {
 
   // horizontal
   const maxV = 72 * s.moveSpeed * (empty ? 0.35 : 1) * (inLiquid ? 0.5 : 1);
-  const acc = P.grounded ? 1100 : 650;
+  const acc = P.grounded ? 1200 : 1000;
   let ax = 0;
   if (input.left) { ax -= acc; P.facing = -1; }
   if (input.right) { ax += acc; P.facing = 1; }
@@ -256,16 +256,21 @@ export function updatePlayer(G, dt) {
   else if (P.grounded) { const f = 900 * dt; P.vx = Math.abs(P.vx) <= f ? 0 : P.vx - Math.sign(P.vx) * f; }
   else P.vx *= Math.pow(0.6, dt);
 
-  // vertical
+  // vertical — tuned to feel instant: strong thrust, an "air brake" when falling,
+  // a small kick on lift-off, and extra gravity on release so climbs stop crisply
+  const wasThrusting = P.thrusting;
   P.thrusting = input.up && !empty;
   if (P.thrusting) {
-    P.vy -= 1080 * s.thrust * dt;
+    const brake = P.vy > 0 ? 2.6 : 1;
+    P.vy -= 1650 * s.thrust * brake * dt;
+    if (!wasThrusting && P.grounded) P.vy = Math.min(P.vy, -75);
     P.energy = Math.max(0, P.energy - 1.5 * s.thrustCost * s.drain * dt);
     if (Math.random() < 0.6) particle(P.x + 3 + Math.random() * 6, P.y + P.H + 1, (Math.random() - 0.5) * 30, 60 + Math.random() * 60, 0.25, Math.random() < 0.5 ? '#ffe066' : '#ff9a2e', 1, 0);
   }
   thrust(P.thrusting);
-  P.vy += grav * dt * (inLiquid ? 0.4 : 1);
-  P.vy = clamp(P.vy, -160 * Math.max(1, s.thrust * 0.8), inLiquid ? 80 : 460);
+  const release = !P.thrusting && P.vy < 0 ? 1.7 : 1;
+  P.vy += grav * dt * (inLiquid ? 0.4 : 1) * release;
+  P.vy = clamp(P.vy, -175 * Math.max(1, s.thrust * 0.8), inLiquid ? 80 : 460);
 
   // passive drain
   if (Math.abs(P.vx) > 5) { P.energy = Math.max(0, P.energy - 0.12 * s.drain * dt); P.treadT += dt * Math.abs(P.vx) / 40; }
