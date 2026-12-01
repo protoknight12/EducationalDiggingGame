@@ -12,6 +12,7 @@ Back to [INDEX](INDEX.md). Read this before redesigning anything. Owner: Boyan (
 - **Replace** the 2D version (not alongside). Port **all** existing content.
 - Drill held **like Minecraft** (bottom-right, angled). **All menus inside one Inventory screen like Minecraft** (E).
 - Keep this `kb/` of linked notes so sessions don't re-read files.
+- Block **textures must stay connected** across neighbouring blocks (no visible tile grid) — see [rendering](rendering.md).
 
 ## Made during the rewrite (change if the owner disagrees)
 - True voxel 3D under the hood (Doom's engine can't stack rooms; digging needs it). 1 block = 5 m of depth for display.
@@ -21,4 +22,4 @@ Back to [INDEX](INDEX.md). Read this before redesigning anything. Owner: Boyan (
 - Player is 0.9 blocks tall so 1×1 tunnels work; auto step-up for staircases.
 - Buildings/trees are billboards; the base sits on an unbreakable concrete pad.
 - Rocket launch requires standing at the Rocket Pad/Lander even though the Rocket tab is in the Inventory.
-- Pixel-art / Blender MCP servers the owner installed were not visible to the session (only `jetbrains` registered in the desktop app); all art remains code-drawn.
+- Pixel-art / Blender MCP servers: still not registered in the desktop app as of 2026-12-01 (only `jetbrains`), and the session can't edit the Claude config folder. All art remains code-drawn, which is the project rule anyway.

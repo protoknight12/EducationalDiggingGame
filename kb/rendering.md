@@ -11,9 +11,11 @@ Doom-style: **pixel-textured 3D blocks + flat 2D pixel sprites that turn to face
 - Textures: `NearestFilter`, no mipmaps. `tex(canvas, repeat, noFlip)`: sprites use `flipY = true` (default); **the block atlas uses `noFlip`** because the mesher's UVs assume v grows downward. (Getting this wrong made the trees render upside-down once.)
 
 ## Blocks
-- `tiles.js` draws 16×16 host textures (4 variants) and ore overlays (2 variants) per style.
+- `tiles.js` draws 16×16 host textures (4 variants) and ore overlays (2 variants) per style. Host rocks use **tileable value noise** (`tnoise`/`fnoise`, wraps every 16 px) mapped onto the 4-colour palette with **4×4 Bayer dithering** (`ramp`).
+- **Textures must connect across blocks** (owner, Dec 2026): every variant of a rock shares the same noise seed (`ns`) and strata offset, so edge pixels match and beds line up from block to block. Only small features (pebbles, specks, cracks) differ per variant, and they're kept inside a 1 px margin (`M()`) so nothing gets cut at a tile edge. Don't add features that cross tile edges (e.g. the old basalt joint).
+- Ore overlays get an automatic 1 px dark outline + soft down-right shadow (`outlineOre`), except `gas`.
 - `atlas.js` packs host+ore(+variant) combos into one 512×512 canvas lazily (`blockSlot`), plus grass top/side for Earth surface soil, crack stages, and the repeating ground texture outside the map.
-- `mesher.js` `meshChunk(world, cx, cy, cz)` (16³) emits only faces whose neighbour is air. Face shade baked into vertex colours (top 1.0, ±X 0.8, ±Z 0.66, bottom 0.5). Magma goes to a separate "glow" buffer drawn with `fog:false` so it shines in the dark.
+- `mesher.js` `meshChunk(world, cx, cy, cz)` (16³) emits only faces whose neighbour is air. Face shade baked into vertex colours (top 1.0, ±X 0.8, ±Z 0.66, bottom 0.5), multiplied by **per-vertex ambient occlusion** (two edge neighbours + diagonal outside the face → `AO_CURVE` 0.5/0.66/0.83/1; quad diagonal flipped to avoid seams). Free at runtime — it's in the vertex colours. Magma goes to a separate "glow" buffer drawn with `fog:false` so it shines in the dark.
 - `render3d.js updateChunks`: builds/rebuilds chunks around the camera (budget 4/frame, 2 in low-fx), nearest and dirty first; `World.touch()` marks dirty chunks (incl. neighbours on edges) when a block is dug. Far chunks are disposed; the surface chunk row stays while you're near the top.
 
 ## Lighting = fog
@@ -26,4 +28,4 @@ No real lights. At the surface: sky-coloured fog far away. Underground (depth > 
 - Target: yellow/red `LineSegments` box + crack-stage box overlay.
 
 ## Overlay canvas (`#ov`, hud.js `drawOverlay`)
-Same low resolution as the 3D canvas: crosshair, drill progress ring, **Minecraft-style held drill viewmodel** (bottom-right, tilted toward the crosshair, swings while mining, tier colours from `robot.js DRILL_COLORS`), magma tint, hurt flash, travel fade.
+Same low resolution as the 3D canvas: crosshair, drill progress ring, **Minecraft-style held drill viewmodel** (bottom-right, tilted toward the crosshair, swings while mining; bit = cylinder-shaded cone lit from the left with two helical flutes that scroll while spinning, tier colours from `robot.js DRILL_COLORS`), magma tint, hurt flash, travel fade.

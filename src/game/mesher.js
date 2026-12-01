@@ -19,6 +19,20 @@ const FACES = [
   { n: [0, 0, -1], c: [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]], s: 0.66, side: true }   // -Z
 ];
 
+// Ambient occlusion: for each face corner, the two edge neighbours and the diagonal neighbour
+// in the layer just outside the face (block coords). Precomputed per face/corner.
+FACES.forEach(function (F) {
+  F.ao = F.c.map(function (c) {
+    const o = [c[0] * 2 - 1, 1 - c[1] * 2, c[2] * 2 - 1];   // three.js corner -> block-coord direction
+    const axes = [0, 1, 2].filter(function (a) { return F.n[a] === 0; });
+    const s1 = [0, 0, 0], s2 = [0, 0, 0];
+    s1[axes[0]] = o[axes[0]]; s2[axes[1]] = o[axes[1]];
+    const cr = [s1[0] + s2[0], s1[1] + s2[1], s1[2] + s2[2]];
+    return [s1, s2, cr].map(function (d) { return [d[0] + F.n[0], d[1] + F.n[1], d[2] + F.n[2]]; });
+  });
+});
+const AO_CURVE = [0.5, 0.66, 0.83, 1];
+
 function makeBuf() { return { pos: [], uv: [], col: [], idx: [], n: 0 }; }
 
 export function meshChunk(world, cx, cy, cz) {
@@ -51,14 +65,25 @@ export function meshChunk(world, cx, cy, cz) {
           const sh = F.s;
           const bx = x, by = -y - 1, bz = z;
           const b = buf.n;
+          const ao = [3, 3, 3, 3];
+          if (!hd.glow) for (let k = 0; k < 4; k++) {
+            const A = F.ao[k];
+            const s1 = world.hostAt(x + A[0][0], y + A[0][1], z + A[0][2]) !== T.AIR ? 1 : 0;
+            const s2 = world.hostAt(x + A[1][0], y + A[1][1], z + A[1][2]) !== T.AIR ? 1 : 0;
+            const cr = world.hostAt(x + A[2][0], y + A[2][1], z + A[2][2]) !== T.AIR ? 1 : 0;
+            ao[k] = s1 && s2 ? 0 : 3 - s1 - s2 - cr;
+          }
           for (let k = 0; k < 4; k++) {
             const c = F.c[k];
             buf.pos.push(bx + c[0], by + c[1], bz + c[2]);
-            buf.col.push(sh, sh, sh);
+            const l = sh * AO_CURVE[ao[k]];
+            buf.col.push(l, l, l);
           }
           // uv: corners 0,1 at the bottom of the texture, 2,3 at the top (flipY = false: v grows downward)
           buf.uv.push(uv[0], uv[3], uv[2], uv[3], uv[2], uv[1], uv[0], uv[1]);
-          buf.idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+          // flip the quad's diagonal so AO gradients don't show a seam (classic voxel AO fix)
+          if (ao[0] + ao[2] < ao[1] + ao[3]) buf.idx.push(b + 1, b + 2, b + 3, b + 1, b + 3, b);
+          else buf.idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
           buf.n += 4;
         }
       }

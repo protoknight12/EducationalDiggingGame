@@ -6,6 +6,7 @@ import { HOSTS, ORES } from '../data/worlds.js';
 import { ITEMS } from '../data/items.js';
 import { iconURL } from '../gfx/icons.js';
 import { DRILL_COLORS, drillTier } from '../gfx/robot.js';
+import { mix } from '../gfx/pixel.js';
 import { canvas } from '../gfx/pixel.js';
 import { fmtNum, esc } from '../util.js';
 
@@ -126,17 +127,24 @@ function vmSprite(tier, frame) {
   const cols = DRILL_COLORS[tier] || DRILL_COLORS.copper;
   const K = '#1c1a2c';
   function r(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
-  // drill bit (cone pointing up), spiral stripes animate with frame
-  for (let y = 4; y <= 34; y++) {
-    const half = Math.round(1 + (y - 4) * 6.5 / 30);
-    const x0 = 24 - half;
-    r(x0 - 1, y, half * 2 + 2, 1, K);
-    for (let x = x0; x < 24 + half; x++) {
-      const stripe = ((y + (x - 24) + frame * 3) >> 2) & 1;
-      r(x, y, 1, 1, stripe ? cols[0] : cols[1]);
+  // drill bit: a shaded metal cone (lit from the left) with helical flutes that scroll while spinning
+  const lt = cols[0], dk = cols[1];
+  const tone = [mix(lt, '#ffffff', 0.55), lt, mix(lt, dk, 0.35), mix(lt, dk, 0.7), dk, mix(dk, K, 0.45)];
+  for (let y = 3; y <= 34; y++) {
+    const half = Math.max(1, Math.round((y - 2) * 7 / 32));
+    r(24 - half - 1, y, half * 2 + 2, 1, K);
+    for (let x = 24 - half; x < 24 + half; x++) {
+      const u = (x + 0.5 - 24) / half;                    // -1 (left) .. 1 (right)
+      let t = u < -0.55 ? 0 : u < -0.1 ? 1 : u < 0.45 ? 2 : 3;   // cylinder shading, lit from the left
+      // two helical flutes: the twist angle comes from where we are around the cone
+      const ang = Math.asin(Math.max(-1, Math.min(1, u))) / Math.PI;   // -0.5..0.5
+      const phase = ((y * 0.5 + ang * 6 - frame * 2) % 6 + 6) % 6;
+      if (phase < 1.6) t = Math.min(5, t + 2);           // groove
+      else if (phase < 2.4) t = Math.max(0, t - 1);      // bright cutting edge
+      r(x, y, 1, 1, tone[Math.max(0, Math.min(5, t))]);
     }
   }
-  r(23, 2, 2, 2, K); r(23, 3, 1, 1, cols[0]);
+  r(23, 1, 2, 2, K); r(23, 2, 1, 1, tone[0]);
   // chuck
   r(14, 34, 20, 7, K); r(15, 35, 18, 5, '#8a90b4'); r(15, 35, 18, 1, '#c8cce0'); r(15, 39, 18, 1, '#5a5e78');
   for (let x = 17; x < 32; x += 4) r(x, 36, 1, 3, '#3b3f54');

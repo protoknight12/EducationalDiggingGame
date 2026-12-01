@@ -19,147 +19,184 @@ function palOf(host) {
 
 function R(x, y, s) { return hash2(x, y, s); }
 
-function drawHost(ctx, style, pal, seed) {
+// ── texture helpers ──
+// Value noise that wraps every 16 px so tiles repeat seamlessly. cell = 2, 4 or 8.
+function tnoise(x, y, seed, cell) {
+  const n = 16 / cell;
+  const gx = x / cell, gy = y / cell;
+  const ix = Math.floor(gx), iy = Math.floor(gy);
+  const fx = gx - ix, fy = gy - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const a = R(ix % n, iy % n, seed), b = R((ix + 1) % n, iy % n, seed);
+  const c = R(ix % n, (iy + 1) % n, seed), d = R((ix + 1) % n, (iy + 1) % n, seed);
+  return (a + (b - a) * ux) + ((c + (d - c) * ux) - (a + (b - a) * ux)) * uy;
+}
+// 2-octave fractal noise in 0..1
+function fnoise(x, y, seed) { return tnoise(x, y, seed, 8) * 0.6 + tnoise(x, y, seed + 11, 4) * 0.3 + tnoise(x, y, seed + 23, 2) * 0.1; }
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+// map v (0..1) onto a light→dark colour ramp with 4×4 ordered dithering between steps
+function ramp(v, cols, x, y, dith) {
+  const t = Math.max(0, Math.min(0.999, v)) * cols.length;
+  let i = Math.floor(t);
+  const f = t - i, th = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+  if (f > 0.5 + (th - 0.5) * (dith == null ? 0.6 : dith)) i++;
+  return cols[Math.min(cols.length - 1, i)];
+}
+function fillNoise(ctx, cols, seed, bias, contrast) {
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const v = 0.5 + (fnoise(x, y, seed) - 0.5) * (contrast || 1.6) + (bias || 0);
+    px(ctx, x, y, ramp(v, cols, x, y));
+  }
+}
+// pebble with a lit top-left and a shadowed bottom-right
+function pebble(ctx, x, y, w, h, c, hi, sh) {
+  rect(ctx, x, y, w, h, c);
+  rect(ctx, x, y, w, 1, hi); px(ctx, x, y + 1, hi);
+  rect(ctx, x + 1, y + h, w, 1, sh); rect(ctx, x + w, y + 1, 1, h, sh);
+}
+// jagged dark crack with a light lip under it
+function crack(ctx, x, y, len, dk, lip, seed) {
+  for (let j = 0; j < len; j++) {
+    if (x > 14 || y > 14 || y < 1) break;
+    px(ctx, x, y, dk);
+    if (lip) px(ctx, x, y + 1, lip);
+    if (R(j, 1, seed) < 0.55) x++; else y++;
+    if (R(j, 2, seed) < 0.2) y--;
+  }
+}
+
+// ns = noise seed shared by every variant of a rock (so edges match and the texture flows
+// across neighbouring blocks); seed = per-variant seed, only for small features kept off the edges.
+function drawHost(ctx, style, pal, ns, seed) {
   const [hi, li, mi, dk] = pal;
-  let x, y, r;
+  const M = function (r, span) { return 1 + ((r * (span || 13)) | 0); };   // feature position inside the 1px margin
+  const deep = shade(dk, -0.35);
+  let x, y, r, i;
   switch (style) {
     case 'soil':
-      rect(ctx, 0, 0, 16, 16, mi);
-      for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
-        r = R(x, y, seed);
-        if (r < 0.16) px(ctx, x, y, dk); else if (r > 0.9) px(ctx, x, y, li);
-      }
-      for (let i = 0; i < 3; i++) {
-        x = (R(i, 99, seed) * 13) | 0; y = (R(99, i, seed) * 13) | 0;
-        rect(ctx, x, y, 2, 2, li); px(ctx, x, y, hi); px(ctx, x + 1, y + 1, dk);
+      fillNoise(ctx, [li, mi, shade(mi, -0.12), dk], ns, 0.05);
+      for (i = 0; i < 4; i++) {
+        x = M(R(i, 99, seed), 12); y = M(R(99, i, seed), 12);
+        if (i < 2) pebble(ctx, x, y, 2, 1, mix(li, '#a0a0a0', 0.35), hi, deep);
+        else { px(ctx, x, y, deep); px(ctx, x + 1, y, dk); }   // root / burrow specks
       }
       break;
     case 'clay':
-      rect(ctx, 0, 0, 16, 16, li);
       for (y = 0; y < 16; y++) {
-        const streak = R(0, y, seed) < 0.3;
+        const band = Math.sin((y + R(0, 0, ns) * 6) * 0.9) * 0.18;
         for (x = 0; x < 16; x++) {
-          r = R(x, y, seed + 7);
-          if (streak && r < 0.7) px(ctx, x, y, mi);
-          else if (r < 0.05) px(ctx, x, y, dk);
-          else if (r > 0.94) px(ctx, x, y, hi);
+          const v = 0.42 + band + (tnoise(x, y, ns, 4) - 0.5) * 0.7;
+          px(ctx, x, y, ramp(v, [hi, li, mi, dk], x, y, 0.4));
         }
       }
+      // smooth clay: a couple of shiny smears and drying cracks
+      for (i = 0; i < 2; i++) { x = M(R(i, 5, seed), 11); y = M(R(5, i, seed)); rect(ctx, x, y, 3, 1, hi); }
+      crack(ctx, M(R(7, 7, seed), 8), M(R(8, 8, seed), 8), 4, dk, null, seed);
       break;
     case 'sand':
-      rect(ctx, 0, 0, 16, 16, li);
       for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
-        r = R(x, y, seed);
-        if (r < 0.28) px(ctx, x, y, mi); else if (r < 0.33) px(ctx, x, y, dk); else if (r > 0.92) px(ctx, x, y, hi);
+        // ripples + grain
+        const rip = Math.sin((x * 0.5 + y * 1.3 + tnoise(x, y, ns, 8) * 4)) * 0.16;
+        const v = 0.4 + rip + (R(x, y, ns) - 0.5) * 0.45;
+        px(ctx, x, y, ramp(v, [hi, li, mi, dk], x, y, 0.3));
       }
       break;
     case 'layered': {
-      const off = (R(1, 1, seed) * 5) | 0;
-      for (y = 0; y < 16; y++) {
-        const band = ((y + off) % 6);
-        const base = band === 0 ? mi : band === 5 ? shade(mi, 0.25) : li;
-        for (x = 0; x < 16; x++) {
-          r = R(x, y, seed);
+      // sedimentary strata: horizontal beds of varying thickness, wavy contacts
+      const off = (R(1, 1, ns) * 16) | 0;
+      const bedCol = [li, shade(li, -0.06), mi, li, shade(mi, 0.12)];
+      for (x = 0; x < 16; x++) {
+        const wob = Math.round((tnoise(x, 0, ns + 5, 8) - 0.5) * 2);
+        for (y = 0; y < 16; y++) {
+          const yy = (y + off + wob + 32) % 16;
+          const bed = yy < 4 ? 0 : yy < 6 ? 1 : yy < 7 ? 2 : yy < 12 ? 3 : yy < 15 ? 4 : 2;
+          const base = bedCol[bed];
+          const n = tnoise(x, y, ns + 9, 2);
           let c = base;
-          if (r < 0.08) c = mi; else if (r < 0.11) c = dk; else if (r > 0.95) c = hi;
+          if (yy === 6 || yy === 15) c = dk;           // bedding planes
+          else if (n > 0.86) c = hi; else if (n < 0.14) c = mi;
           px(ctx, x, y, c);
         }
       }
-      // a crack
-      x = (R(3, 3, seed) * 12) | 0; y = (R(4, 4, seed) * 12) | 0;
-      px(ctx, x, y, dk); px(ctx, x + 1, y + 1, dk); px(ctx, x + 1, y + 2, dk);
+      // fossil shell fragment or pore
+      x = M(R(3, 3, seed), 11); y = M(R(4, 4, seed), 12);
+      px(ctx, x, y, hi); px(ctx, x + 1, y, hi); px(ctx, x + 2, y + 1, dk); px(ctx, x, y + 1, dk);
       break;
     }
     case 'granite':
-      rect(ctx, 0, 0, 16, 16, li);
-      for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
-        r = R(x, y, seed);
-        if (r < 0.12) px(ctx, x, y, '#2a2328');
-        else if (r < 0.2) px(ctx, x, y, '#f4eeee');
-        else if (r < 0.42) px(ctx, x, y, mi);
-        else if (r > 0.93) px(ctx, x, y, hi);
+      // coarse interlocking crystals: pink/grey feldspar mass + black biotite + white quartz
+      fillNoise(ctx, [hi, li, mi, shade(mi, -0.1)], ns, 0, 1.2);
+      for (i = 0; i < 9; i++) {
+        x = M(R(i, 40, seed), 12); y = M(R(40, i, seed), 12);
+        const q = R(i, 41, seed);
+        if (q < 0.45) { px(ctx, x, y, '#231c22'); px(ctx, (x + 1) , y, '#3a3036'); if (q < 0.2) px(ctx, x, (y + 1) , '#231c22'); }
+        else if (q < 0.8) { px(ctx, x, y, '#f6f2f0'); px(ctx, x, (y + 1) , '#d6d0d2'); }
+        else { rect(ctx, x, y, 2, 2, shade(li, 0.15)); }
       }
       break;
     case 'basalt':
-      rect(ctx, 0, 0, 16, 16, mi);
-      for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
-        r = R(x, y, seed);
-        if (r < 0.2) px(ctx, x, y, dk); else if (r > 0.93) px(ctx, x, y, li);
-      }
-      for (let i = 0; i < 2; i++) {
-        x = 1 + (R(i, 50, seed) * 12) | 0; y = 1 + (R(50, i, seed) * 12) | 0;
-        rect(ctx, x, y, 2, 2, shade(dk, -0.4)); px(ctx, x, y + 2, li); px(ctx, x + 1, y + 2, li);
+      fillNoise(ctx, [li, mi, dk, deep], ns, 0.05, 1.3);
+      // vesicles (gas bubbles) with a lit lower rim
+      for (i = 0; i < 4; i++) {
+        x = M(R(i, 50, seed), 12); y = M(R(50, i, seed), 11);
+        const w = i === 0 ? 2 : 1;
+        rect(ctx, x, y, w, w, shade(deep, -0.4)); rect(ctx, x, y + w, w, 1, li);
       }
       break;
     case 'kimberlite':
-      rect(ctx, 0, 0, 16, 16, mi);
-      for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
-        r = R(x, y, seed);
-        if (r < 0.15) px(ctx, x, y, dk); else if (r > 0.9) px(ctx, x, y, li); else if (r > 0.87) px(ctx, x, y, '#a8e060');
+      fillNoise(ctx, [li, mi, dk, deep], ns, 0, 1.4);
+      // breccia: angular clasts of other rocks + olivine green specks
+      for (i = 0; i < 4; i++) {
+        x = M(R(i, 70, seed), 10); y = M(R(70, i, seed), 11);
+        const c = ['#8f8a80', '#5d6a55', '#b0a088', li][i];
+        rect(ctx, x, y, 3, 2, c); px(ctx, x + 3, y + 1, c); px(ctx, x, y, shade(c, 0.3));
+        rect(ctx, x + 1, y + 2, 3, 1, deep);
       }
-      for (let i = 0; i < 3; i++) {
-        x = (R(i, 70, seed) * 13) | 0; y = (R(70, i, seed) * 13) | 0;
-        const c = R(i, 71, seed) < 0.5 ? li : dk;
-        rect(ctx, x, y, 3, 2, c); px(ctx, x, y, R(i, 72, seed) < 0.5 ? hi : c);
-      }
+      for (i = 0; i < 4; i++) px(ctx, M(R(i, 73, seed), 14), M(R(73, i, seed), 14), '#9fd85a');
       break;
     case 'bedrock':
-      rect(ctx, 0, 0, 16, 16, mi);
-      for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
-        r = R(x, y, seed);
-        if (r < 0.3) px(ctx, x, y, dk); else if (r > 0.85) px(ctx, x, y, li); else if (r > 0.82) px(ctx, x, y, hi);
-      }
-      for (let i = 0; i < 4; i++) {
-        x = (R(i, 9, seed) * 14) | 0; y = (R(9, i, seed) * 14) | 0;
-        px(ctx, x, y, shade(dk, -0.5)); px(ctx, x + 1, y, shade(dk, -0.5)); px(ctx, x + 1, y + 1, shade(dk, -0.5));
-      }
+      fillNoise(ctx, [li, mi, dk, deep], ns, 0.1, 2.0);
+      for (i = 0; i < 3; i++) crack(ctx, M(R(i, 9, seed), 7), M(R(9, i, seed), 7), 5, shade(deep, -0.5), null, seed + i);
       break;
     case 'magma':
-      rect(ctx, 0, 0, 16, 16, mi);
       for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
-        r = R(x >> 1, y >> 1, seed);
-        const n = R(x, y, seed + 3);
-        if (r < 0.25) px(ctx, x, y, dk); else if (r > 0.78) px(ctx, x, y, li);
-        if (n > 0.95) px(ctx, x, y, hi);
+        const v = tnoise(x, y, ns, 8) * 0.55 + tnoise(x, y, ns + 4, 4) * 0.45;
+        // bright channels where noise ≈ 0.5, cooled crust elsewhere
+        const ch = 1 - Math.abs(v - 0.5) * 4;
+        px(ctx, x, y, ch > 0.6 ? hi : ch > 0.25 ? li : ch > -0.2 ? mi : dk);
       }
       break;
     case 'regolith':
-      rect(ctx, 0, 0, 16, 16, li);
-      for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
-        r = R(x, y, seed);
-        if (r < 0.25) px(ctx, x, y, mi); else if (r < 0.3) px(ctx, x, y, dk); else if (r > 0.95) px(ctx, x, y, hi);
-      }
+      fillNoise(ctx, [hi, li, mi, dk], ns, -0.05, 1.3);
+      // micro-crater
       x = 3 + (R(5, 5, seed) * 9) | 0; y = 3 + (R(6, 6, seed) * 9) | 0;
-      px(ctx, x, y, dk); px(ctx, x + 1, y, dk); px(ctx, x - 1, y + 1, dk); px(ctx, x + 2, y + 1, hi); px(ctx, x, y + 2, hi); px(ctx, x + 1, y + 2, hi);
+      rect(ctx, x, y, 3, 2, mi); px(ctx, x, y, dk); px(ctx, x + 1, y, dk); px(ctx, x - 1, y + 1, dk);
+      px(ctx, x + 3, y + 1, hi); px(ctx, x + 1, y + 2, hi); px(ctx, x + 2, y + 2, hi);
       break;
     case 'anorthite':
       rect(ctx, 0, 0, 16, 16, li);
       for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
-        r = R(x, y, seed);
-        const d = (x + y + ((R(x >> 2, y >> 2, seed) * 4) | 0)) % 7;
-        if (d === 0) px(ctx, x, y, mi); else if (r > 0.9) px(ctx, x, y, hi); else if (r < 0.06) px(ctx, x, y, dk);
+        r = R(x, y, ns);
+        // lath-shaped plagioclase crystals at a slant
+        const d = (x + y * 2 + ((tnoise(x, y, ns, 4) * 6) | 0)) % 7;
+        if (d === 0) px(ctx, x, y, mi); else if (d === 1 && r > 0.5) px(ctx, x, y, hi); else if (r < 0.05) px(ctx, x, y, dk);
       }
       break;
     case 'chondrite':
-      rect(ctx, 0, 0, 16, 16, mi);
-      for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
-        r = R(x, y, seed);
-        if (r < 0.2) px(ctx, x, y, dk); else if (r > 0.94) px(ctx, x, y, '#d8dce6');
+      fillNoise(ctx, [li, mi, dk, deep], ns, 0, 1.3);
+      for (i = 0; i < 4; i++) {
+        x = M(R(i, 33, seed), 11); y = M(R(33, i, seed), 11);
+        // round chondrules with a rim
+        px(ctx, x + 1, y, dk); px(ctx, x, y + 1, dk); px(ctx, x + 2, y + 1, li); px(ctx, x + 1, y + 2, li); px(ctx, x + 1, y + 1, hi);
       }
-      for (let i = 0; i < 3; i++) {
-        x = 1 + (R(i, 33, seed) * 12) | 0; y = 1 + (R(33, i, seed) * 12) | 0;
-        px(ctx, x + 1, y, li); px(ctx, x, y + 1, li); px(ctx, x + 2, y + 1, li); px(ctx, x + 1, y + 2, li); px(ctx, x + 1, y + 1, hi);
-      }
+      // metal flecks
+      for (i = 0; i < 3; i++) px(ctx, M(R(i, 34, seed), 14), M(R(34, i, seed), 14), '#e4e8f0');
       break;
     case 'concrete':
-      rect(ctx, 0, 0, 16, 16, li);
-      for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
-        r = R(x, y, seed);
-        if (r < 0.1) px(ctx, x, y, mi); else if (r > 0.96) px(ctx, x, y, hi);
-      }
-      rect(ctx, 0, 0, 16, 1, mi); rect(ctx, 0, 0, 1, 16, mi);
+      fillNoise(ctx, [hi, li, li, mi], ns, -0.1, 0.7);
+      rect(ctx, 0, 0, 16, 1, hi); rect(ctx, 0, 0, 1, 16, hi);
       rect(ctx, 0, 15, 16, 1, dk); rect(ctx, 15, 0, 1, 16, dk);
-      for (x = 1; x < 15; x += 4) { px(ctx, x, 1, '#ffd84a'); px(ctx, x + 1, 1, '#ffd84a'); }
+      for (x = 1; x < 15; x += 4) { px(ctx, x, 1, '#ffd84a'); px(ctx, x + 1, 1, '#ffd84a'); px(ctx, x, 2, '#c8a020'); }
       break;
     default:
       rect(ctx, 0, 0, 16, 16, mi);
@@ -276,6 +313,24 @@ function drawOre(ctx, style, pal, seed) {
   }
 }
 
+// Wrap ore pixels in a 1px dark outline (and a soft drop shadow down-right) so the mineral
+// reads clearly against any host rock. Works on the transparent 16×16 overlay.
+function outlineOre(c, ol) {
+  const g = c.getContext('2d');
+  const im = g.getImageData(0, 0, 16, 16), d = im.data;
+  const solid = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) solid[i] = d[i * 4 + 3] > 160 ? 1 : 0;
+  const o = parseInt(ol.slice(1), 16), orr = (o >> 16) & 255, og = (o >> 8) & 255, ob = o & 255;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const i = y * 16 + x;
+    if (solid[i] || d[i * 4 + 3] > 40) continue;
+    const n = (x > 0 && solid[i - 1]) || (x < 15 && solid[i + 1]) || (y > 0 && solid[i - 16]) || (y < 15 && solid[i + 16]);
+    const sh = (x > 0 && y > 0 && solid[i - 17]);
+    if (n || sh) { d[i * 4] = orr; d[i * 4 + 1] = og; d[i * 4 + 2] = ob; d[i * 4 + 3] = n ? 200 : 110; }
+  }
+  g.putImageData(im, 0, 0);
+}
+
 export function buildTiles() {
   HOSTS.forEach(function (h) {
     if (!h || h.empty) return;
@@ -283,7 +338,7 @@ export function buildTiles() {
     hostTex[h.id] = []; wallTex[h.id] = [];
     for (let v = 0; v < VARIANTS; v++) {
       const c = canvas(16, 16);
-      drawHost(c.getContext('2d'), h.style, pal, h.id * 31 + v * 7 + 1);
+      drawHost(c.getContext('2d'), h.style, pal, h.id * 31 + 1, h.id * 31 + v * 7 + 101);
       hostTex[h.id][v] = c;
       const w = canvas(16, 16), wc = w.getContext('2d');
       wc.drawImage(c, 0, 0);
@@ -298,6 +353,7 @@ export function buildTiles() {
     for (let v = 0; v < 2; v++) {
       const c = canvas(16, 16);
       drawOre(c.getContext('2d'), o.style, pal, o.id * 13 + v * 5 + 3);
+      if (o.style !== 'gas') outlineOre(c, shade(pal[3], -0.6));
       oreTex[o.id][v] = c;
     }
   });
@@ -306,7 +362,7 @@ export function buildTiles() {
     rect(gc, 0, 2, 16, 2, '#4fb83f');
     rect(gc, 0, 4, 16, 1, '#2f8a2f');
     for (let x = 0; x < 16; x++) {
-      const r = R(x, v, 77);
+      const r = R(x, 0, 77);
       if (r < 0.5) px(gc, x, 1, '#7ed957');
       if (r < 0.18) px(gc, x, 0, '#9ff07a');
       if (r > 0.7) px(gc, x, 4, '#4fb83f');
