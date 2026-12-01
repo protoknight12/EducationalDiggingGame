@@ -1,0 +1,29 @@
+# Rendering (2.5D "boomer shooter" look)
+
+Back to [INDEX](INDEX.md). Files: `src/game/render3d.js`, `src/game/mesher.js`, `src/gfx/atlas.js`, `src/gfx/tiles.js`, `src/gfx/scenery.js`, `src/ui/hud.js` (overlay). Related: [worldgen](worldgen.md), [ui](ui.md), [decisions](decisions.md).
+
+## The look (owner's requirement)
+Doom-style: **pixel-textured 3D blocks + flat 2D pixel sprites that turn to face the camera (yaw only)** + a 2D pixel GUI. Under the hood it's true 3D voxels (you can dig in any direction), not a BSP/raycaster. All art is drawn in code (no image files).
+
+## Pipeline
+- `WebGLRenderer` (three r160, WebGL1-capable), `antialias:false`, pixel ratio 1. The canvas is rendered at **~200 px tall** (150 with "Chunky pixels", ≤160 in low-fx) and CSS-stretched with `image-rendering: pixelated` (`main.js resize()`).
+- Colour management is **off** (`ColorManagement.enabled = false`, linear output, `NoColorSpace` textures) so pixel colours come out exactly as drawn.
+- Textures: `NearestFilter`, no mipmaps. `tex(canvas, repeat, noFlip)`: sprites use `flipY = true` (default); **the block atlas uses `noFlip`** because the mesher's UVs assume v grows downward. (Getting this wrong made the trees render upside-down once.)
+
+## Blocks
+- `tiles.js` draws 16×16 host textures (4 variants) and ore overlays (2 variants) per style.
+- `atlas.js` packs host+ore(+variant) combos into one 512×512 canvas lazily (`blockSlot`), plus grass top/side for Earth surface soil, crack stages, and the repeating ground texture outside the map.
+- `mesher.js` `meshChunk(world, cx, cy, cz)` (16³) emits only faces whose neighbour is air. Face shade baked into vertex colours (top 1.0, ±X 0.8, ±Z 0.66, bottom 0.5). Magma goes to a separate "glow" buffer drawn with `fog:false` so it shines in the dark.
+- `render3d.js updateChunks`: builds/rebuilds chunks around the camera (budget 4/frame, 2 in low-fx), nearest and dirty first; `World.touch()` marks dirty chunks (incl. neighbours on edges) when a block is dug. Far chunks are disposed; the surface chunk row stays while you're near the top.
+
+## Lighting = fog
+No real lights. At the surface: sky-coloured fog far away. Underground (depth > ~0.6 blocks, blends over 3): black fog with `far = stat.light` (lantern 9 → 13 → 17 → 22 with Vision skills) — this is the "headlamp" darkness. View distance in chunks follows fog distance.
+
+## Billboards & sprites
+- `addBillboard(canvas, x, y, z, unitsPerPixel, fog)`: plane standing on its bottom edge, `rotation.y = camera yaw` every frame. Used for buildings (1/16 unit per px), trees (1/12), clouds, sun/planet.
+- `itemBillboard(id)`: drop sprites from item icons. `setBillboardCanvas` swaps textures (tree ↔ stump).
+- Particles: one `Points` cloud (square pixels, gravity). X-ray points (`depthTest:false`) for the geologist sparkle and the laser scanner.
+- Target: yellow/red `LineSegments` box + crack-stage box overlay.
+
+## Overlay canvas (`#ov`, hud.js `drawOverlay`)
+Same low resolution as the 3D canvas: crosshair, drill progress ring, **Minecraft-style held drill viewmodel** (bottom-right, tilted toward the crosshair, swings while mining, tier colours from `robot.js DRILL_COLORS`), magma tint, hurt flash, travel fade.

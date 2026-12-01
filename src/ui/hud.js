@@ -168,20 +168,26 @@ export function drawOverlay(G, dt, w, h) {
     g.fillStyle = '#ffd84a';
     for (let a = 0; a < p * 24; a++) { const t = a / 24 * Math.PI * 2 - Math.PI / 2; g.fillRect(Math.round(cx + Math.cos(t) * 6), Math.round(cy + Math.sin(t) * 6), 1, 1); }
   }
-  // viewmodel
+  // viewmodel: Minecraft-style held drill in the bottom-right, tilted toward the crosshair,
+  // swinging toward the centre while you mine
   if (P.deadT <= 0) {
-    const k = Math.max(1, Math.round(h / 150));
+    const k = Math.max(1, Math.round(h / 125));
     const drilling = !!P.drill;
-    const frame = drilling ? (Math.floor(performance.now() / 45) & 3) : 0;
+    const now = performance.now() / 1000;
+    const frame = drilling ? (Math.floor(now * 22) & 3) : 0;
     const spr = vmSprite(drillTier(G.st.stat.drillPower), frame);
-    const bobX = Math.round(Math.sin(P.bob) * 3 * k), bobY = Math.round(Math.abs(Math.cos(P.bob)) * 3 * k);
-    const jit = drilling ? Math.round((Math.random() - 0.5) * 2 * k) : 0;
-    const dx = Math.round(w * 0.62 - 24 * k) + bobX + jit + sx, dy = h - 58 * k + bobY + (drilling ? -2 * k : 0) + sy;
-    g.drawImage(spr, dx, dy, 48 * k, 64 * k);
-    if (drilling && Math.random() < 0.6) {
+    const bobX = Math.sin(P.bob) * 3 * k, bobY = Math.abs(Math.cos(P.bob)) * 3 * k;
+    const sw = drilling ? Math.max(0, Math.sin(now * 14)) : 0;
+    const px = Math.round(w - 46 * k + bobX - sw * 14 * k) + sx, py = Math.round(h + 6 * k + bobY - sw * 8 * k) + sy;
+    g.save();
+    g.translate(px, py);
+    g.rotate(-0.5 - sw * 0.22);
+    g.drawImage(spr, -24 * k, -64 * k, 48 * k, 64 * k);
+    if (drilling && Math.random() < 0.7) {
       g.fillStyle = Math.random() < 0.5 ? '#ffe066' : '#ffffff';
-      g.fillRect(dx + 24 * k + Math.round((Math.random() - 0.5) * 10 * k), dy + 2 * k - Math.round(Math.random() * 6 * k), k, k);
+      g.fillRect(Math.round((Math.random() - 0.5) * 8 * k), -64 * k - Math.round(Math.random() * 6 * k), k, k);
     }
+    g.restore();
   }
   // screen tints
   if (P.inMagma) { g.fillStyle = 'rgba(255,80,20,0.35)'; g.fillRect(0, 0, w, h); }

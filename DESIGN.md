@@ -1,86 +1,65 @@
-# Orebit — Design Document
+# Orebit — Design Document (3D edition)
 
-Working title: **Orebit** (ore + orbit + drill bit). Repo: `protoknight12/EducationalDiggingGame`.
+Working title: **Orebit** (ore + orbit + drill bit). Repo: `protoknight12/EducationalDiggingGame`. Implementation notes: [kb/INDEX.md](kb/INDEX.md).
 
-## Vision (from the brief)
-- Mobile-first pixel-art mining game where you dig up **real** minerals, gems, stones and materials.
+## Vision
+- Mining game where you dig up **real** minerals, gems, stones and materials, with an in-game encyclopedia (formula, structure, uses, trivia, rarity).
 - Progress through a **skill tree** paid for with materials you dig, find or buy.
-- **Go to space** to mine things Earth doesn't have.
-- Build a **factory** that also uses non-dug materials (wood, latex/rubber…) to make upgrades. Everything uses real materials and real chemical reactions.
-- Hero: **a little robot** ("Bit").
-- Art references: Forager, Stardew Valley, Minecraft, Terraria.
-- Fun first. Use GregTech / GT:New Horizons as the reference for tech depth, but far less grindy and less realistic.
-- An **encyclopedia** with chemical structure, uses, trivia etc.
-- Must run on **older devices** and be playable on **PC**.
-- Material, tool and machine info sourced from online references (Wikipedia, checked Nov 2026).
-- **Scope rule:** don't include every material. Include enough that every system works and can be tested in-game.
+- Build a **GregTech-lite factory** using real chemistry (and non-dug materials like wood and latex).
+- **Go to space** for things Earth doesn't have (Moon He-3, asteroid platinum).
+- Hero: **Bit**, a little robot. Runs in any browser, on old phones and on PC.
 
-## Core loop
-1. Drill down (Motherload-style: down + sideways, no digging up), collect ores into limited cargo.
-2. Watch energy (battery) and hull. Fly back up with thrusters.
-3. Landing at base auto-unloads cargo into storage. The charging pad refills energy for free.
-4. Process materials in machines → build better machines → research upgrades in the Lab.
-5. Deeper layers need harder drills; space needs rockets and fuel.
+## Look: 2.5D "boomer shooter"
+First person, Doom style: **3D blocks wrapped in 16×16 pixel textures**, **flat pixel sprites** (buildings, trees, item drops, clouds) that turn to face you, a low-res render scaled up with crisp pixels, fog-based darkness underground (your lamp), and a 2D pixel-art GUI. Bit's drill is held Minecraft-style in the bottom-right and swings while you mine. All art is drawn in code.
 
-## Key mechanic: the Mohs gate
-Your drill has a **Mohs number**. It can only cut materials at or below it. That's both the progression gate and the lesson.
+## Gameplay (inspired by REx: Reincarnated + Motherload)
+1. Dig in **any direction** through a fully 3D underground (64×64 blocks across, 260 deep on Earth; 1 block = 5 m).
+2. Ores fly into your **cargo**. No battery: you can mine as long as you like — only **depth, drill hardness and cargo space** limit a trip.
+3. Fly back up with thrusters and land in the base: cargo unloads into storage. The Repair Pad fixes your hull (only falls and magma hurt).
+4. Open the **Inventory** (E) — one Minecraft-style screen with Bag, Factory, Research, Market, Encyclopedia, Goals and Rocket tabs.
+5. Every find shows its rarity ("1/5,000"); very rare finds get a **RARE FIND!** announcement.
 
-| Drill | Mohs | Opens up |
+### The Mohs gate
+Your drill can only cut materials at or below its Mohs number: copper 4 → bronze 5.5 → steel 7 → tungsten carbide 9 → diamond 10.5 (the diamond drill needs HPHT-pressed synthetic diamond).
+
+### Real mineral veins
+Ores come in veins of **1–3 minerals that really occur together**:
+
+| Vein | Minerals | Where |
 |---|---|---|
-| Copper (start) | 4 | soil, clay, limestone, sandstone, coal, malachite, placer cassiterite |
-| Bronze | 5.5 | hematite (iron) |
-| Steel | 7 | granite & basalt layers, quartz, wolframite, spodumene |
-| Tungsten carbide | 9 | emerald, ruby |
-| Diamond | 10.5 | natural diamond (in kimberlite pipes) |
+| Coal seam | coal (+ pyrite nodules) | 10–450 m |
+| Oxidized copper zone | malachite + azurite | 10–225 m |
+| Placer gravel | cassiterite + magnetite + gold | sand pockets, 5–170 m |
+| Bauxite laterite | bauxite + hematite | 20–180 m |
+| Evaporite bed | halite + gypsum + sulfur | 90–340 m |
+| Banded iron formation | hematite + magnetite + quartz | 60–360 m |
+| Mississippi Valley-type | galena + sphalerite + fluorite | limestone, 75–625 m |
+| Low-temperature hydrothermal veins | realgar + orpiment · stibnite + realgar · cinnabar + stibnite | 125–700 m |
+| Porphyry copper | chalcopyrite + pyrite + gold | granite |
+| Greisen vein | quartz + wolframite + cassiterite | granite |
+| Pegmatite | quartz + spodumene + emerald | granite |
+| Gold–quartz vein | quartz + gold + pyrite | 300–1125 m |
+| Magmatic Fe–Ti | ilmenite + magnetite | basalt |
+| Kimberlite pipes | diamond (~1 in 85 blocks of pipe), pyrope garnet | below ~930 m |
+| Moon / asteroid | He-3 in regolith, ilmenite basalt, meteoritic kamacite / iron–nickel + platinum | |
 
-The diamond drill needs **synthetic diamond** from an HPHT press (graphite → diamond), like the real thing.
+### Drill abilities (Power Tools branch)
+Vein Follower (breaks touching blocks of the same ore), Hammer Drill (chance to break a whole 3×3 face), He-3 Fusion Core (chance of a 3×3×3 blast).
 
-## World layers (Earth, 64×260 tiles, 5 m/tile)
-Soil (0–45 m) → limestone/sandstone sediments (to ~360 m) → granite (~360–790 m) → basalt with magma (~740–1250 m) → kimberlite pipes (diamonds) → peridotite mantle floor (unbreakable).
-Geology is real-ish: cassiterite in sandy **placer** pockets, hematite in long **banded iron formation** lenses, spodumene/emerald in granite **pegmatites**, diamonds only in **kimberlite pipes**, ammonite fossils in limestone.
+## Machines & real reactions
+Furnace (bricks, charcoal, Cu from malachite/azurite, Sn, Pb, Zn, Hg, Sb, glass, quicklime, plaster of Paris) · Alloy Smelter (bronze, brass) · Crusher (ore doubling) · Blast Furnace (pig iron from hematite/magnetite, chalcopyrite smelting, steel incl. fluorite flux, Si, W, WC, Ni) · Assembler (wire, motors, circuits, Pb–Sb lead–acid cells, Li-ion, ruby laser, He-3 fusion cell, Pt catalyst) · Water Pump · Electrolyzer (water splitting, chloralkali, Downs cell, Hall–Héroult) · Chemical Reactor (contact process, pyrite route to H₂SO₄, vulcanization, Bayer, Li₂CO₃, WO₃, TiCl₄, Hunter process) · HPHT Press · Launch Pad. Rocket fuel is liquid H₂ + O₂.
 
-Space:
-- **Moon** (gravity 0.32): regolith with **helium-3**, mare basalt rich in **ilmenite** (titanium), anorthite highlands.
-- **Asteroid** (gravity 0.13): chondrite with **kamacite** (iron-nickel) and **native platinum**.
-
-## Machines (GregTech-lite) and real reactions
-| Machine | Recipes (real chemistry, simplified amounts) |
-|---|---|
-| Furnace (bloomery/kiln) | bricks, charcoal (pyrolysis), copper from malachite, tin from cassiterite, lead from galena, glass, quicklime |
-| Alloy Smelter | bronze (3 Cu : 1 Sn) |
-| Crusher | **ore doubling** (1 ore → 2 crushed), quartz → sand |
-| Blast Furnace | pig iron (Fe₂O₃ + 3CO), steel (cementation), silicon (SiO₂ + 2C), tungsten (WO₃ + 3H₂), tungsten carbide, nickel from kamacite |
-| Assembler | wire, motors, circuit boards, lead–acid & Li-ion cells, ruby laser, He-3 fusion cell, Pt catalyst |
-| Water Pump | water |
-| Electrolyzer | water splitting, chloralkali (NaOH + Cl₂ + H₂), Downs cell (Na + Cl₂), Hall–Héroult aluminium |
-| Chemical Reactor | sulfuric acid (contact process), vulcanized rubber, Bayer alumina, lithium carbonate, WO₃, TiCl₄ (chloride process), titanium (Hunter process) |
-| HPHT Press | synthetic diamond |
-| Launch Pad | enables rockets |
-
-Rocket fuel is real: liquid H₂ + O₂ from the electrolyzer.
-
-## Skill tree (35 nodes, 9 branches)
-Drill tiers, drill speed, power (wiring → lead–acid → bank → Li-ion → He-3 fusion), hull (+ shock absorbers, heat shield), cargo, mobility (thrust, treads, H₂ thrusters, Ni superalloy nozzles), vision (geologist sparkle, lantern, tungsten lamp, ruby laser scanner), industry (overclock ×2, trade, Pt catalysis), space (Rocket Mk I/II).
+## Skill tree (36 nodes, 9 branches)
+Drill tiers, drill speed, Power Tools, hull (+ shock absorbers, heat shield), cargo, mobility, vision (geologist sparkle through walls, lanterns: glass → tungsten → mercury-vapour, ruby laser scanner), industry (overclock, trade, Pt catalysis), space (Rocket Mk I/II).
 
 ## Encyclopedia
-80 entries in 8 tabs, each unlocked on first discovery (+coins). Entries include:
-- formula with subscripts, element **composition by mass** and molar mass (computed from the formula)
-- a **structure diagram**: crystal-system unit cells, FCC/BCC/HCP metal lattices, rock-salt, diamond cubic, graphene layers, amorphous glass, polymer chains, sulfur-vulcanized rubber, cellulose, alloys (substitutional vs interstitial), molecules (H₂O, H₂SO₄, TiCl₄…), the He-3 nucleus, mineral-grain mosaics for rocks
-- Mohs bar with your current drill marked, density, structure, value
-- real-world uses, trivia, where to find it in-game, how it's made, what it's used for, Wikipedia source link
-- Field Notes: Mohs scale, placer deposits, BIFs, pegmatites, kimberlite pipes, Kola Superdeep Borehole, He-3 & solar wind
+~100 entries in 8 tabs (rocks, ores, gems, metals, chemicals, materials, components, field notes), unlocked on discovery. Each has formula, composition by mass, a structure diagram, Mohs bar with your drill marked, uses, trivia, **where to find it with real vein partners and "1 in N" rarity**, how it's made and what it's for, plus a Wikipedia link. Field notes: Mohs scale, placers, BIFs, pegmatites, kimberlite pipes, hydrothermal veins, MVT deposits, evaporites, the oxidized zone, porphyry copper, Kola borehole, He-3.
 
 ## Goals
-26 sequential goals walk the player through every system, from "Collect 6 clay" to "Dig a natural diamond" and "Complete the encyclopedia".
+27 sequential goals walk you through every system, from "Collect 6 clay" to "Dig a natural diamond" and "Complete the encyclopedia".
 
 ## Tech
-- Vanilla JS modules bundled by esbuild into **one ES2015 file** (~180 KB) for old browsers; no frameworks, no image assets. All pixel art is drawn in code.
-- Low-res canvas scaled with crisp pixels; terrain cached in 16×16-tile chunk canvases (few draw calls per frame).
-- Auto "low effects + 30 FPS" mode on slow devices; manual toggles in Settings.
-- Keyboard + multi-touch pad (slide between buttons) + mouse.
-- WebAudio-synthesized SFX.
-- localStorage autosave, export/import save codes, offline machine progress (up to 2 h).
-- `tests/check.mjs` simulates progression from a fresh save and proves every item, machine and skill is reachable.
+three.js r160 (WebGL1-capable), esbuild ES2015 bundle, low internal resolution, chunked voxel meshes with only exposed faces, fog lighting, auto low-effects mode, keyboard + mouse (pointer lock) + touch joystick/look layout, WebAudio SFX, localStorage saves (dug blocks run-length encoded; old 2D saves migrate), offline machine progress (2 h).
 
 ## Ideas for later
-More planets (Mars: hematite "blueberries", perchlorates, water ice), uraninite and nuclear power, an oil/plastics chain, more alloys (brass, stainless), automation conveyors between machines, music, achievements, a museum display at base, Bulgarian translation.
+Mars, uraninite/nuclear power, oil & plastics, conveyors, music, achievements, museum at base, Bulgarian translation, sprites made with a pixel-art tool, REx-style timed events (one ore temporarily more common).
