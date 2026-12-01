@@ -1,12 +1,19 @@
-// HUD (DOM, updated only when values change), toasts and contextual hints.
-import { P, TS } from '../game/player.js';
+// HUD: DOM stat boxes (updated only when values change), pickup feed, toasts, hints, and the
+// low-res overlay canvas with the crosshair + Doom-style drill viewmodel. See kb/ui.md.
+import { P } from '../game/player.js';
 import { cargoCount, currentQuest } from '../game/state.js';
+import { HOSTS, ORES } from '../data/worlds.js';
+import { ITEMS } from '../data/items.js';
 import { iconURL } from '../gfx/icons.js';
-import { fmtNum } from '../util.js';
+import { DRILL_COLORS, drillTier } from '../gfx/robot.js';
+import { canvas } from '../gfx/pixel.js';
+import { fmtNum, esc } from '../util.js';
 
 const E = {};
 const last = {};
 let hintTimer = null, lastHint = '', lastHintT = 0;
+const fxs = { shake: 0, flash: 0, flashCol: '#ff3020', fade: 0 };
+export const hudFx = fxs;
 
 function $(id) { return document.getElementById(id); }
 function set(key, el, prop, val) {
@@ -18,31 +25,34 @@ function set(key, el, prop, val) {
 }
 
 export function initHud(G) {
-  ['hEn', 'hEnT', 'hHu', 'hHuT', 'hCargo', 'hCoins', 'hDepth', 'hQuest', 'bBeacon', 'bDyn', 'tScan'].forEach(function (k) { E[k] = $(k); });
-  E.enBar = E.hEn.parentNode;
+  ['hHu', 'hHuT', 'hCargo', 'hCoins', 'hDepth', 'hQuest', 'bBeacon', 'bDyn', 'tScan', 'hTarget', 'hPrompt', 'feed', 'ov', 'tUse'].forEach(function (k) { E[k] = $(k); });
   document.querySelector('.topbtns').addEventListener('click', function (e) {
     let t = e.target;
-    while (t && !t.getAttribute('data-ui')) t = t.parentNode;
+    while (t && t.getAttribute && !t.getAttribute('data-ui')) t = t.parentNode;
     if (!t || !t.getAttribute) return;
     G.uiButton(t.getAttribute('data-ui'));
   });
   E.hQuest.addEventListener('click', function () { G.ui.open('quests'); });
 }
 
+function blockName(G, t) {
+  const w = G.world, o = w.oreAt(t.x, t.y, t.z), h = HOSTS[w.hostAt(t.x, t.y, t.z)];
+  if (o) { const it = ITEMS[ORES[o].item]; return G.st.discovered[it.id] ? it.name.replace(/ \(.*\)/, '') : 'Unknown mineral'; }
+  if (h.label) return h.label;
+  if (h.item) return ITEMS[h.item].name.replace(/ \(.*\)/, '');
+  return h.key;
+}
+
 export function updateHud(G) {
   const st = G.st, s = st.stat;
-  const en = Math.max(0, P.energy), hu = Math.max(0, P.hull);
-  set('enw', E.hEn, 'w', Math.round(en / s.energyMax * 100) + '%');
-  set('ent', E.hEnT, 'text', 'ENERGY ' + Math.ceil(en) + '/' + s.energyMax);
-  const low = en < s.energyMax * 0.2;
-  if (last.low !== low) { last.low = low; E.enBar.className = 'bar energy' + (low ? ' low' : ''); }
+  const hu = Math.max(0, P.hull);
   set('huw', E.hHu, 'w', Math.round(hu / s.hullMax * 100) + '%');
   set('hut', E.hHuT, 'text', 'HULL ' + Math.ceil(hu) + '/' + s.hullMax);
   const cc = cargoCount(st);
   set('cargo', E.hCargo, 'html', '<img class="ico s" src="' + iconURL('wood', 1) + '" style="width:16px;height:16px;margin-right:4px">CARGO ' + cc + '/' + s.cargoMax);
   if (last.full !== (cc >= s.cargoMax)) { last.full = cc >= s.cargoMax; E.hCargo.className = 'cargoline' + (last.full ? ' full' : ''); }
   set('coins', E.hCoins, 'text', fmtNum(st.coins) + ' ¢');
-  const row = Math.floor((P.y + P.H) / TS);
+  const row = Math.floor(-P.y);
   const depth = row <= 0 ? (G.world.id === 'earth' ? 'Surface' : G.world.def.name) : (row * G.world.def.metersPerTile) + ' m deep';
   set('depth', E.hDepth, 'text', depth);
   const q = currentQuest(st);
@@ -53,6 +63,20 @@ export function updateHud(G) {
   if (last.bv !== (b > 0)) { last.bv = b > 0; E.bBeacon.classList.toggle('hidden', !(b > 0)); }
   if (last.dv !== (d > 0)) { last.dv = d > 0; E.bDyn.classList.toggle('hidden', !(d > 0)); }
   if (last.scan !== s.scanner) { last.scan = s.scanner; E.tScan.classList.toggle('hidden', !s.scanner); }
+  // what you're aiming at
+  let tt = '';
+  if (P.target) {
+    const hard = G.world.hardness(P.target.x, P.target.y, P.target.z);
+    tt = '<span class="' + (P.target.ok ? 'ok' : 'bad') + '">' + esc(blockName(G, P.target)) + ' · ' + (hard >= 99 ? 'unbreakable' : 'Mohs ' + hard) + '</span>';
+  }
+  set('target', E.hTarget, 'html', tt);
+  let pr = '';
+  if (P.near) {
+    const label = P.near.kind === 'tree' ? (P.near.t.kind === 'oak' ? 'Chop oak tree' : 'Tap rubber tree') : P.near.b.name;
+    pr = P.near.kind === 'building' && P.near.b.id === 'pad' ? 'Repair Pad — repairing hull' : (G.touch ? 'Tap USE: ' : '[E] ') + label;
+  }
+  set('prompt', E.hPrompt, 'text', pr);
+  if (E.tUse && last.use !== !!P.near) { last.use = !!P.near; E.tUse.textContent = P.near ? 'USE' : 'BAG'; }
 }
 
 export function resetHudCache() { for (const k in last) delete last[k]; }
@@ -77,4 +101,90 @@ export function hint(msg) {
   h.textContent = msg; h.style.opacity = '1';
   clearTimeout(hintTimer);
   hintTimer = setTimeout(function () { h.style.opacity = '0'; }, 4200);
+}
+
+// pickup / event feed on the right (REx-style)
+export function feed(text, color, icon, extra) {
+  const f = E.feed || $('feed');
+  const d = document.createElement('div');
+  d.className = 'fi';
+  d.innerHTML = (icon ? '<img src="' + iconURL(icon, 1) + '">' : '') + '<span style="color:' + (color || '#fff') + '">' + esc(text) + '</span>' + (extra ? ' <i>' + extra + '</i>' : '');
+  f.appendChild(d);
+  while (f.children.length > 6) f.removeChild(f.firstChild);
+  setTimeout(function () { d.classList.add('out'); }, 2200);
+  setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2800);
+}
+export function shake(a) { fxs.shake = Math.max(fxs.shake, a); }
+export function flash(col) { fxs.flash = 0.35; fxs.flashCol = col || '#ff3020'; }
+
+// ───────── viewmodel ─────────
+const vmCache = {};
+function vmSprite(tier, frame) {
+  const key = tier + frame;
+  if (vmCache[key]) return vmCache[key];
+  const c = canvas(48, 64), g = c.getContext('2d');
+  const cols = DRILL_COLORS[tier] || DRILL_COLORS.copper;
+  const K = '#1c1a2c';
+  function r(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
+  // drill bit (cone pointing up), spiral stripes animate with frame
+  for (let y = 4; y <= 34; y++) {
+    const half = Math.round(1 + (y - 4) * 6.5 / 30);
+    const x0 = 24 - half;
+    r(x0 - 1, y, half * 2 + 2, 1, K);
+    for (let x = x0; x < 24 + half; x++) {
+      const stripe = ((y + (x - 24) + frame * 3) >> 2) & 1;
+      r(x, y, 1, 1, stripe ? cols[0] : cols[1]);
+    }
+  }
+  r(23, 2, 2, 2, K); r(23, 3, 1, 1, cols[0]);
+  // chuck
+  r(14, 34, 20, 7, K); r(15, 35, 18, 5, '#8a90b4'); r(15, 35, 18, 1, '#c8cce0'); r(15, 39, 18, 1, '#5a5e78');
+  for (let x = 17; x < 32; x += 4) r(x, 36, 1, 3, '#3b3f54');
+  // robot arm housing (Bit's yellow body colours)
+  r(8, 41, 32, 23, K); r(9, 42, 30, 22, '#f7b538'); r(9, 42, 30, 2, '#ffe08a'); r(9, 42, 2, 22, '#ffe08a');
+  r(35, 44, 4, 20, '#c06a2a');
+  r(13, 47, 22, 7, K); r(14, 48, 20, 5, '#1b2440'); r(15, 49, 3, 2, '#62f6ff'); r(30, 49, 3, 2, '#62f6ff');
+  r(12, 58, 2, 2, K); r(34, 58, 2, 2, K);
+  vmCache[key] = c;
+  return c;
+}
+
+export function drawOverlay(G, dt, w, h) {
+  const cv = E.ov; if (!cv) return;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, w, h);
+  fxs.shake = Math.max(0, fxs.shake - dt * 12);
+  const sx = fxs.shake ? Math.round((Math.random() - 0.5) * fxs.shake) : 0, sy = fxs.shake ? Math.round((Math.random() - 0.5) * fxs.shake) : 0;
+  // crosshair
+  const cx = w >> 1, cy = h >> 1;
+  const col = P.target ? (P.target.ok ? '#ffd84a' : '#ff6a5a') : 'rgba(255,255,255,0.7)';
+  g.fillStyle = '#000'; g.fillRect(cx - 3, cy, 7, 1); g.fillRect(cx, cy - 3, 1, 7);
+  g.fillStyle = col; g.fillRect(cx - 2, cy, 2, 1); g.fillRect(cx + 1, cy, 2, 1); g.fillRect(cx, cy - 2, 1, 2); g.fillRect(cx, cy + 1, 1, 2);
+  // drill progress ring (pixel arc)
+  if (P.drill) {
+    const p = Math.min(1, P.drill.t / P.drill.dur);
+    g.fillStyle = '#ffd84a';
+    for (let a = 0; a < p * 24; a++) { const t = a / 24 * Math.PI * 2 - Math.PI / 2; g.fillRect(Math.round(cx + Math.cos(t) * 6), Math.round(cy + Math.sin(t) * 6), 1, 1); }
+  }
+  // viewmodel
+  if (P.deadT <= 0) {
+    const k = Math.max(1, Math.round(h / 150));
+    const drilling = !!P.drill;
+    const frame = drilling ? (Math.floor(performance.now() / 45) & 3) : 0;
+    const spr = vmSprite(drillTier(G.st.stat.drillPower), frame);
+    const bobX = Math.round(Math.sin(P.bob) * 3 * k), bobY = Math.round(Math.abs(Math.cos(P.bob)) * 3 * k);
+    const jit = drilling ? Math.round((Math.random() - 0.5) * 2 * k) : 0;
+    const dx = Math.round(w * 0.62 - 24 * k) + bobX + jit + sx, dy = h - 58 * k + bobY + (drilling ? -2 * k : 0) + sy;
+    g.drawImage(spr, dx, dy, 48 * k, 64 * k);
+    if (drilling && Math.random() < 0.6) {
+      g.fillStyle = Math.random() < 0.5 ? '#ffe066' : '#ffffff';
+      g.fillRect(dx + 24 * k + Math.round((Math.random() - 0.5) * 10 * k), dy + 2 * k - Math.round(Math.random() * 6 * k), k, k);
+    }
+  }
+  // screen tints
+  if (P.inMagma) { g.fillStyle = 'rgba(255,80,20,0.35)'; g.fillRect(0, 0, w, h); }
+  if (fxs.flash > 0) { fxs.flash -= dt; g.globalAlpha = Math.max(0, fxs.flash); g.fillStyle = fxs.flashCol; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+  if (fxs.fade > 0) { g.globalAlpha = Math.min(1, fxs.fade); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
 }

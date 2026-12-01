@@ -4,11 +4,12 @@ import { SKILLS, SKILL_BY_ID } from '../data/skills.js';
 import { MACHINES } from '../data/recipes.js';
 import { QUESTS } from '../data/quests.js';
 
-export const SAVE_KEY = 'orebit_save_v1';
+export const SAVE_KEY = 'orebit_save_v2';
+const OLD_KEY = 'orebit_save_v1';
 
 export function newState() {
   return {
-    v: 1,
+    v: 2,
     seed: (Math.random() * 1e9) | 0,
     coins: 40,
     world: 'earth',
@@ -21,10 +22,10 @@ export function newState() {
     stats: { unloads: 0, dug: 0, dug_diamond: 0, deepest: 0, playTime: 0 },
     questIdx: 0,
     visited: { earth: true },
-    dug: {},      // worldId -> base64 bitset
+    dug: {},      // worldId -> run-length encoded dug bitmap (voxel.js packDug)
     trees: {},    // worldId -> [{stock, t}]
-    player: null, // {x, y, energy, hull}
-    settings: { sound: true, lowfx: false, fps30: false, bigPixels: false, touch: 'auto' },
+    player: null, // {world, x, y, z, yaw, pitch, hull}
+    settings: { sound: true, lowfx: false, bigPixels: false, touch: 'auto', sens: 1, invertY: false },
     savedAt: Date.now(),
     stat: null
   };
@@ -56,8 +57,9 @@ export function pay(st, cost, coins) {
 
 export function recomputeStats(st) {
   const s = {
-    drillPower: 4, drillSpeed: 1, energyMax: 100, hullMax: 100, cargoMax: 12, moveSpeed: 1, thrust: 1, thrustCost: 1,
-    light: 4.4, sellMult: 1, machineSpeed: 1, chemSpeed: 1, fallDmg: 1, heatDmg: 1, drain: 1,
+    drillPower: 4, drillSpeed: 1, hullMax: 100, cargoMax: 16, moveSpeed: 1, thrust: 1,
+    light: 9, sellMult: 1, machineSpeed: 1, chemSpeed: 1, fallDmg: 1, heatDmg: 1,
+    veinMine: 0, areaChance: 0, blastChance: 0,
     geo: false, scanner: false, moon: false, asteroid: false
   };
   SKILLS.forEach(function (sk) {
@@ -99,23 +101,6 @@ export function encyProgress(st) {
   return { done: done, total: ENCYCLOPEDIA_IDS.length };
 }
 
-// bitset <-> base64
-export function packBits(arr) {
-  const bytes = new Uint8Array(Math.ceil(arr.length / 8));
-  for (let i = 0; i < arr.length; i++) if (arr[i]) bytes[i >> 3] |= 1 << (i & 7);
-  let s = '';
-  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
-  return btoa(s);
-}
-export function unpackBits(b64, len) {
-  const out = new Uint8Array(len);
-  if (!b64) return out;
-  let s;
-  try { s = atob(b64); } catch (e) { return out; }
-  for (let i = 0; i < len; i++) { const b = s.charCodeAt(i >> 3); if (b & (1 << (i & 7))) out[i] = 1; }
-  return out;
-}
-
 export function serialize(st) {
   const copy = {};
   for (const k in st) if (k !== 'stat') copy[k] = st[k];
@@ -125,9 +110,16 @@ export function serialize(st) {
 
 export function deserialize(json) {
   const data = JSON.parse(json);
-  if (!data || data.v !== 1) throw new Error('bad save');
+  if (!data || (data.v !== 1 && data.v !== 2)) throw new Error('bad save');
   const st = newState();
   for (const k in data) st[k] = data[k];
+  if (data.v === 1) {
+    // 2D save → 3D: keep progress (coins, storage, machines, skills, encyclopedia, goals), start the worlds fresh
+    st.v = 2; st.dug = {}; st.player = null;
+    for (const id in st.cargo) st.storage[id] = (st.storage[id] || 0) + st.cargo[id];
+    st.cargo = {};
+    st.migrated = true;
+  }
   st.settings = Object.assign(newState().settings, data.settings || {});
   st.stats = Object.assign(newState().stats, data.stats || {});
   MACHINES.forEach(function (m) { if (st.machines[m.id] && !st.machines[m.id].job) st.machines[m.id].job = null; });
@@ -141,11 +133,11 @@ export function saveLocal(st) {
 }
 export function loadLocal() {
   try {
-    const j = localStorage.getItem(SAVE_KEY);
+    const j = localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_KEY);
     return j ? deserialize(j) : null;
   } catch (e) { return null; }
 }
-export function clearLocal() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } }
+export function clearLocal() { try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(OLD_KEY); } catch (e) { /* ignore */ } }
 
 export function exportSave(st) {
   try { return btoa(unescape(encodeURIComponent(serialize(st)))); } catch (e) { return ''; }

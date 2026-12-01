@@ -37,6 +37,24 @@ export function noise2(x, y, seed) {
   return lerp(lerp(a, b, ux), lerp(c, d, ux), uy);
 }
 
+export function hash3(x, y, z, seed) {
+  let h = (x * 374761393 + y * 668265263 + z * 1442695041 + (seed | 0) * 982451653) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+// 3D smooth value noise (0..1)
+export function noise3(x, y, z, seed) {
+  const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+  const fx = x - ix, fy = y - iy, fz = z - iz;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy), uz = fz * fz * (3 - 2 * fz);
+  const a = lerp(hash3(ix, iy, iz, seed), hash3(ix + 1, iy, iz, seed), ux);
+  const b = lerp(hash3(ix, iy + 1, iz, seed), hash3(ix + 1, iy + 1, iz, seed), ux);
+  const c = lerp(hash3(ix, iy, iz + 1, seed), hash3(ix + 1, iy, iz + 1, seed), ux);
+  const d = lerp(hash3(ix, iy + 1, iz + 1, seed), hash3(ix + 1, iy + 1, iz + 1, seed), ux);
+  return lerp(lerp(a, b, uy), lerp(c, d, uy), uz);
+}
+
 export function fmtNum(n) {
   n = Math.floor(n);
   if (n >= 1000000) return (n / 1000000).toFixed(1).replace('.0', '') + 'M';

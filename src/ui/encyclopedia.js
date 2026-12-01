@@ -6,33 +6,42 @@ import { WORLDS, HOSTS } from '../data/worlds.js';
 import { composition } from '../data/elements.js';
 import { iconURL } from '../gfx/icons.js';
 import { drawStructure } from '../gfx/diagrams.js';
-import { formulaHTML, parseFormula, esc } from '../util.js';
+import { formulaHTML, parseFormula, esc, fmtNum } from '../util.js';
 import { encyProgress } from '../game/state.js';
 
 const HOST_WHERE = {
   soil: 'Earth: the top ~25–45 m.', clay: 'Earth: pockets in the topsoil and just below (0–80 m).', sand: 'Earth: loose pockets in the top ~170 m.',
   limestone: 'Earth: the sedimentary layer, ~25–360 m.', sandstone: 'Earth: bands within the sedimentary layer, ~25–360 m.',
-  granite: 'Earth: ~350–790 m. Needs a Mohs 7 (steel) drill.', basalt: 'Earth: ~740–1250 m; also the Moon\'s maria (~80–380 m).',
+  granite: 'Earth: ~320–790 m. Needs a Mohs 7 (steel) drill.', basalt: 'Earth: ~740–1250 m; also the Moon\'s maria (~80–380 m).',
   kimberlite: 'Earth: narrow vertical pipes below ~960 m.', peridotite: 'Earth: the very bottom of the world (unbreakable).',
   magma: 'Earth: pockets below ~840 m. Avoid touching it!', regolith: 'Moon: the top ~80–110 m.', anorthite: 'Moon: the deep highland crust below ~330 m.',
   chondrite: 'The asteroid: everywhere.', wood: 'Chop oak trees at base (they regrow).', latex: 'Tap rubber trees at base (they refill).',
-  water: 'Built a Water Pump in the Factory.'
+  water: 'Build a Water Pump in the Factory.', pad: ''
 };
 
-function whereFound(id) {
+function hostNames(hosts) {
+  return hosts.map(function (h) { return ITEMS[HOSTS[h].item] ? ITEMS[HOSTS[h].item].name.replace(/ \(.*\)/, '') : ''; }).filter(Boolean).join(', ');
+}
+function whereFound(G, id) {
   const out = [];
   if (HOST_WHERE[id]) out.push(HOST_WHERE[id]);
   for (const wid in WORLDS) {
-    const w = WORLDS[wid];
-    const specs = w.ores.filter(function (s) { return s.o === id; });
-    if (!specs.length) continue;
-    const parts = specs.map(function (s) {
-      const hosts = s.hosts.map(function (h) { return ITEMS[HOSTS[h].item] ? ITEMS[HOSTS[h].item].name.replace(/ \(.*\)/, '') : ''; }).join(', ');
-      return (s.y[0] * w.metersPerTile) + '–' + (s.y[1] * w.metersPerTile) + ' m (in ' + hosts + ')';
+    const w = WORLDS[wid], m = w.metersPerTile;
+    const parts = [];
+    w.veins.forEach(function (v) {
+      const mine = v.min.filter(function (x) { return x[0] === id; })[0];
+      if (!mine) return;
+      const others = v.min.filter(function (x) { return x[0] !== id; }).map(function (x) { return ITEMS[x[0]].name.replace(/ \(.*\)/, ''); });
+      parts.push(v.name + (others.length ? ' (with ' + others.join(' + ') + ')' : '') + ': ' + (v.y[0] * m) + '–' + (v.y[1] * m) + ' m in ' + hostNames(v.hosts));
     });
-    out.push(w.name + ': ' + parts.join('; '));
+    (w.scatter || []).forEach(function (sc) {
+      if (sc.o === id) parts.push('Single crystals scattered through ' + hostNames(sc.hosts) + ', ' + (sc.y[0] * m) + '–' + (sc.y[1] * m) + ' m');
+    });
+    if (!parts.length) continue;
+    let rar = '';
+    if (G.st.visited[wid]) { const n = G.rarity(wid, id); if (n) rar = ' — about 1 in ' + fmtNum(n) + ' blocks'; }
+    out.push(w.name + rar + ': ' + parts.join('; '));
   }
-  if (id === 'diamond') out.push('Earth: only inside kimberlite pipes (below ~960 m).');
   return out;
 }
 
@@ -128,7 +137,7 @@ function entryHTML(G, id) {
   h += '<p>' + esc(it.about) + '</p>';
   if (it.uses && it.uses.length) h += '<h4>' + (it.cat === 'note' ? 'Details' : 'Real-world uses') + '</h4><ul>' + it.uses.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>';
   if (it.trivia && it.trivia.length) h += '<h4>Did you know?</h4><ul>' + it.trivia.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>';
-  const where = whereFound(id);
+  const where = whereFound(G, id);
   if (where.length) h += '<h4>Where to find it</h4><ul>' + where.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>';
   const mb = madeBy(id);
   if (mb.length) {

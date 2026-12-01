@@ -1,7 +1,7 @@
 // Skill tree. col/row place nodes on the Lab grid. fx are applied in state.recomputeStats().
 // set: overrides a stat if larger; mul: multiplies; flag: boolean feature.
 
-export const BRANCHES = ['Drill', 'Drill Speed', 'Power', 'Hull', 'Cargo', 'Mobility', 'Vision', 'Industry', 'Space'];
+export const BRANCHES = ['Drill', 'Drill Speed', 'Power Tools', 'Hull', 'Cargo', 'Mobility', 'Vision', 'Industry', 'Space'];
 
 export const SKILLS = [
   // Drill (Mohs tiers)
@@ -16,21 +16,21 @@ export const SKILLS = [
   // Drill speed
   { id: 'd_sharp', name: 'Sharpened Bit', col: 1, row: 0, req: [], cost: [['copper', 4]], coins: 40,
     fx: { mul: { drillSpeed: 1.25 } }, desc: '+25% drilling speed.' },
-  { id: 'd_hydraulic', name: 'Hydraulic Drive', col: 1, row: 1, req: ['d_sharp'], cost: [['motor', 2], ['rubber', 4]], coins: 300,
+  { id: 'd_hydraulic', name: 'Hydraulic Drive', col: 1, row: 1, req: ['d_sharp'], cost: [['motor', 2], ['rubber', 4], ['brass', 4]], coins: 300,
     fx: { mul: { drillSpeed: 1.35 } }, desc: '+35% drilling speed.' },
   { id: 'd_platinum', name: 'Platinum Bit Coating', col: 1, row: 2, req: ['d_hydraulic'], cost: [['platinum', 3]], coins: 2500,
     fx: { mul: { drillSpeed: 1.5 } }, desc: '+50% drilling speed.' },
-  // Power
+  // Power tools (REx-style drill abilities; the battery is gone — mine as long as you like)
   { id: 'p_wiring', name: 'Better Wiring', col: 2, row: 0, req: [], cost: [['copper', 6], ['tin', 2]], coins: 60,
-    fx: { set: { energyMax: 130 } }, desc: 'Battery capacity 130.' },
-  { id: 'p_lead', name: 'Lead–Acid Battery', col: 2, row: 1, req: ['p_wiring'], cost: [['pbcell', 3]], coins: 200,
-    fx: { set: { energyMax: 190 } }, desc: 'Battery capacity 190.' },
-  { id: 'p_bank', name: 'Battery Bank', col: 2, row: 2, req: ['p_lead'], cost: [['pbcell', 6], ['wire', 6]], coins: 500,
-    fx: { set: { energyMax: 270 } }, desc: 'Battery capacity 270.' },
-  { id: 'p_li', name: 'Li-ion Pack', col: 2, row: 3, req: ['p_bank'], cost: [['licell', 4], ['circuit', 2]], coins: 1500,
-    fx: { set: { energyMax: 460 } }, desc: 'Battery capacity 460.' },
+    fx: { mul: { drillSpeed: 1.15 } }, desc: '+15% drilling speed.' },
+  { id: 'p_lead', name: 'Vein Follower', col: 2, row: 1, req: ['p_wiring'], cost: [['pbcell', 3]], coins: 200,
+    fx: { set: { veinMine: 6 } }, desc: 'Drilling an ore also breaks up to 6 touching blocks of the same ore.' },
+  { id: 'p_bank', name: 'Hammer Drill', col: 2, row: 2, req: ['p_lead'], cost: [['pbcell', 6], ['wire', 6]], coins: 500,
+    fx: { set: { areaChance: 0.08 } }, desc: '8% chance each block breaks a whole 3×3 face with it.' },
+  { id: 'p_li', name: 'Li-ion Power Pack', col: 2, row: 3, req: ['p_bank'], cost: [['licell', 4], ['circuit', 2]], coins: 1500,
+    fx: { set: { veinMine: 16, areaChance: 0.15 } }, desc: 'Vein Follower up to 16 blocks, Hammer Drill chance 15%.' },
   { id: 'p_fusion', name: 'He-3 Fusion Core', col: 2, row: 4, req: ['p_li'], cost: [['fusioncell', 2]], coins: 5000,
-    fx: { set: { energyMax: 1200 }, mul: { drain: 0.6 } }, desc: 'Capacity 1200 and 40% lower energy use.' },
+    fx: { set: { blastChance: 0.1 }, mul: { drillSpeed: 1.3 } }, desc: '+30% drill speed and a 10% chance to blast a 3×3×3 cube.' },
   // Hull
   { id: 'h_bronze', name: 'Bronze Plating', col: 3, row: 0, req: [], cost: [['bronze', 8]], coins: 100,
     fx: { set: { hullMax: 150 } }, desc: 'Hull 150.' },
@@ -57,18 +57,20 @@ export const SKILLS = [
   { id: 'm_treads', name: 'Rubber Treads', col: 5, row: 1, req: ['m_thrust'], cost: [['rubber', 4]], coins: 200,
     fx: { mul: { moveSpeed: 1.25 } }, desc: '+25% driving speed.' },
   { id: 'm_h2', name: 'Hydrogen Thrusters', col: 5, row: 2, req: ['m_thrust'], cost: [['steel', 4], ['hydrogen', 6]], coins: 600,
-    fx: { mul: { thrust: 1.25, thrustCost: 0.65 } }, desc: '+25% thrust, -35% thrust energy.' },
+    fx: { mul: { thrust: 1.25, moveSpeed: 1.1 } }, desc: '+25% thrust and +10% speed.' },
   { id: 'm_nickel', name: 'Nickel Superalloy Nozzles', col: 5, row: 3, req: ['m_h2'], cost: [['nickel', 4], ['titanium', 2]], coins: 2500,
     fx: { mul: { thrust: 1.3 } }, desc: '+30% thrust.' },
   // Vision
   { id: 'v_geo', name: 'Geologist\'s Eye', col: 6, row: 0, req: [], cost: [], coins: 60,
-    fx: { flag: { geo: true } }, desc: 'Nearby ores sparkle, even in the dark.' },
+    fx: { flag: { geo: true } }, desc: 'Ores hidden in the rock near you sparkle through the walls.' },
   { id: 'v_lantern', name: 'Glass Lantern', col: 6, row: 1, req: [], cost: [['glass', 3], ['copper', 2]], coins: 50,
-    fx: { set: { light: 6 } }, desc: 'See further underground.' },
+    fx: { set: { light: 13 } }, desc: 'See further underground.' },
   { id: 'v_tungsten', name: 'Tungsten Filament Lamp', col: 6, row: 2, req: ['v_lantern'], cost: [['tungsten', 2], ['glass', 2]], coins: 500,
-    fx: { set: { light: 8 } }, desc: 'Even brighter light.' },
-  { id: 'v_laser', name: 'Ruby Laser Scanner', col: 6, row: 3, req: ['v_geo'], cost: [['rubylaser', 1]], coins: 1200,
-    fx: { flag: { scanner: true } }, desc: 'Press Q / SCAN to reveal ores within 14 tiles for a few seconds.' },
+    fx: { set: { light: 17 } }, desc: 'Even brighter light.' },
+  { id: 'v_hg', name: 'Mercury-Vapour Lamp', col: 6, row: 3, req: ['v_tungsten'], cost: [['mercury', 2], ['glass', 2], ['wire', 2]], coins: 900,
+    fx: { set: { light: 22 } }, desc: 'Blue-white arc light: the brightest lamp.' },
+  { id: 'v_laser', name: 'Ruby Laser Scanner', col: 6, row: 4, req: ['v_geo'], cost: [['rubylaser', 1]], coins: 1200,
+    fx: { flag: { scanner: true } }, desc: 'Press Q / SCAN to see ores through rock within 14 blocks for a few seconds.' },
   // Industry
   { id: 'i_oc1', name: 'Overclock I', col: 7, row: 0, req: [], cost: [['wire', 6], ['bronze', 2]], coins: 250,
     fx: { mul: { machineSpeed: 1.5 } }, desc: 'All machines 50% faster.' },

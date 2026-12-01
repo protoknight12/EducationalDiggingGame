@@ -29,6 +29,10 @@ export function initMenus(game) {
   G = game;
   $('pClose').addEventListener('click', closePanel);
   $('panelBack').addEventListener('click', closePanel);
+  $('pSecs').addEventListener('click', function (e) {
+    const t = closestAttr(e.target, 'data-sec'); if (!t) return;
+    sfx.click(); openPanel(t.getAttribute('data-sec'));
+  });
   $('pTabs').addEventListener('click', function (e) {
     const t = closestAttr(e.target, 'data-tab'); if (!t) return;
     PS.tab = t.getAttribute('data-tab'); PS.sel = null; sfx.click(); renderPanel();
@@ -43,16 +47,20 @@ export function initMenus(game) {
 export function isOpen() { return PS.open; }
 export function currentPanel() { return PS.open ? PS.name : null; }
 
+// Minecraft-style: one Inventory screen (E) whose top row holds every section.
+export const SECTIONS = ['inv', 'factory', 'lab', 'market', 'book', 'quests', 'travel'];
 const PANELS = {
-  market: { title: 'Market', icon: 'gold', tabs: [['sell', 'Sell'], ['buy', 'Buy & Repair']] },
+  inv: { title: 'Bag', icon: 'wood', tabs: [['storage', 'Base Storage'], ['cargo', 'Robot Cargo']] },
   factory: { title: 'Factory', icon: 'brick', tabs: [['machines', 'Machines'], ['build', 'Build']] },
-  lab: { title: 'Research Lab', icon: 'circuit', tabs: [['tree', 'Skill Tree']] },
-  inv: { title: 'Bag & Storage', icon: 'wood', tabs: [['storage', 'Base Storage'], ['cargo', 'Robot Cargo']] },
+  lab: { title: 'Research', icon: 'circuit', tabs: [['tree', 'Skill Tree']] },
+  market: { title: 'Market', icon: 'gold', tabs: [['sell', 'Sell'], ['buy', 'Buy & Repair']] },
   quests: { title: 'Goals', icon: 'n_mohs', tabs: [['list', 'Goals']] },
   travel: { title: 'Rocket', icon: 'hydrogen', tabs: [['go', 'Destinations']] },
   menu: { title: 'Menu', icon: 'beacon', tabs: [['main', 'Game'], ['help', 'How to play'], ['save', 'Save data'], ['about', 'About']] },
   book: { title: 'Encyclopedia', icon: 'n_mohs', tabs: null }
 };
+export function inInventory() { return PS.open && SECTIONS.indexOf(PS.name) >= 0; }
+function rocketAvailable() { return G.world.id !== 'earth' || (G.st.machines.launchpad && G.st.machines.launchpad.built); }
 
 export function openPanel(name, arg) {
   const def = PANELS[name]; if (!def) return;
@@ -66,23 +74,33 @@ export function openPanel(name, arg) {
     PS.lastTab = PS.tab;
   }
   $('panel').classList.remove('hidden'); $('panelBack').classList.remove('hidden');
-  $('pIcon').innerHTML = iconImg(def.icon);
-  $('pTitle').textContent = def.title;
+  const inv = SECTIONS.indexOf(name) >= 0;
+  $('pIcon').innerHTML = iconImg(inv ? 'wood' : def.icon);
+  $('pTitle').textContent = inv ? 'Inventory' : def.title;
   $('pBody').scrollTop = 0;
   renderPanel();
   clearInterval(PS.timer);
   PS.timer = setInterval(liveUpdate, 300);
   sfx.click();
-  G.onPanel(true);
+  if (!PS.wasOpen) G.onPanel(true);
+  PS.wasOpen = true;
 }
 export function closePanel() {
   if (!PS.open) return;
-  PS.open = false; clearInterval(PS.timer);
+  PS.open = false; PS.wasOpen = false; clearInterval(PS.timer);
   $('panel').classList.add('hidden'); $('panelBack').classList.add('hidden');
   G.onPanel(false);
 }
 
 function renderTabs(def) {
+  const secs = $('pSecs');
+  if (SECTIONS.indexOf(PS.name) >= 0) {
+    secs.classList.remove('hidden');
+    secs.innerHTML = SECTIONS.filter(function (k) { return k !== 'travel' || rocketAvailable(); }).map(function (k) {
+      const d = PANELS[k];
+      return '<button class="sec' + (k === PS.name ? ' on' : '') + '" data-sec="' + k + '"><img src="' + iconURL(d.icon, 2) + '">' + d.title + '</button>';
+    }).join('');
+  } else { secs.innerHTML = ''; secs.classList.add('hidden'); }
   const tabs = $('pTabs');
   if (PS.name === 'book') { tabs.innerHTML = G.bookTabs(PS); tabs.classList.remove('hidden'); return; }
   if (!def.tabs || def.tabs.length < 2) { tabs.innerHTML = ''; tabs.classList.add('hidden'); return; }
@@ -161,7 +179,7 @@ function marketBuy() {
   const missing = Math.ceil(s.hullMax - P.hull), rc = Math.ceil(missing / 2);
   let h = '<div class="card flex"><img class="ico l mr" src="' + iconURL('steel') + '"><div class="grow"><h3>Repair hull</h3><div class="muted">' + Math.ceil(P.hull) + '/' + s.hullMax + ' HP — 1 ¢ per 2 HP</div></div>' +
     (missing > 0 ? '<button class="btn gold" data-act="repair" ' + (st.coins >= 1 ? '' : 'disabled') + '>Repair (' + Math.min(rc, st.coins) + ' ¢)</button>' : '<span class="ok">Fully repaired</span>') + '</div>';
-  h += '<div class="muted" style="margin:6px 0">Energy recharges for free on the Charging Pad.</div>';
+  h += '<div class="muted" style="margin:6px 0">Tip: standing on the Repair Pad at base fixes your hull for free.</div>';
   SHOP.forEach(function (o, i) {
     const it = ITEMS[o.id];
     h += '<div class="listrow"><img class="ico" src="' + iconURL(o.id) + '"><div class="name">' + o.n + '× ' + esc(it.name) + '<div class="muted">' + esc(it.about).slice(0, 90) + (it.about.length > 90 ? '…' : '') + '</div></div>' +
@@ -292,12 +310,14 @@ function questsView() {
 // ───────── Travel ─────────
 function travelView() {
   const st = G.st, here = G.world.id;
+  const atPad = P.near && P.near.kind === 'building' && (P.near.b.id === 'rocket' || P.near.b.id === 'lander');
   let h = '<p class="muted">Rockets burn liquid hydrogen with liquid oxygen: 2H₂ + O₂ → 2H₂O. The trip home is always free.</p>';
+  if (!atPad) h += '<div class="card bad">Walk up to the ' + (here === 'earth' ? 'Rocket Pad' : 'Lander') + ' to launch.</div>';
   ['earth', 'moon', 'asteroid'].forEach(function (w) {
     const t = TRAVEL[w], def = WORLDS[w];
     const unlocked = !t.need || st.stat[t.need];
     const fuel = w === 'earth' ? [] : t.fuel;
-    const ok = unlocked && canAfford(st, fuel, 0);
+    const ok = atPad && unlocked && canAfford(st, fuel, 0);
     h += '<div class="card flex"><div class="grow"><h3>' + def.name + (w === here ? ' <span class="muted">(you are here)</span>' : '') + '</h3>';
     if (!unlocked) h += '<div class="bad">Locked — research ' + (w === 'moon' ? 'Rocket Mk I' : 'Rocket Mk II') + ' in the Lab.</div>';
     else if (fuel.length) h += '<div class="flex wrap">' + costChips(fuel, 0) + '</div>';
@@ -322,23 +342,26 @@ function menuView() {
   }
   return '<div class="card flex"><img src="' + robotPortrait(4, 'happy').toDataURL() + '" style="width:64px;height:64px;image-rendering:pixelated" class="mr"><div class="grow"><h3>Orebit</h3><div class="muted">Play time: ' + fmtTime(st.stats.playTime) + ' · Tiles dug: ' + st.stats.dug + ' · Deepest: ' + (st.stats.deepest * 5) + ' m</div></div><button class="btn gold" data-act="close">Resume</button></div>' +
     '<div class="card"><h3>Settings</h3>' +
-    toggle('sound', 'Sound effects', s.sound) + toggle('lowfx', 'Low effects + 30 FPS (old phones)', s.lowfx) + toggle('bigPixels', 'Big pixels (faster rendering)', s.bigPixels) +
+    toggle('sound', 'Sound effects', s.sound) + toggle('lowfx', 'Low effects + 30 FPS (old phones)', s.lowfx) + toggle('bigPixels', 'Chunky pixels (faster rendering)', s.bigPixels) +
+    '<div class="listrow"><div class="name">Look sensitivity: ' + (s.sens || 1).toFixed(1) + '×</div><button class="btn small" data-act="sens" data-a="-1">−</button><button class="btn small" data-act="sens" data-a="1">+</button></div>' +
     '<div class="listrow"><div class="name">Controls</div><button class="btn small blue" data-act="touchmode">' + (s.touch === 'on' ? 'Touch pad: ON' : s.touch === 'off' ? 'Touch pad: OFF' : 'Touch pad: AUTO') + '</button></div></div>';
 }
 function toggle(key, label, on) { return '<div class="listrow"><div class="name">' + label + '</div><button class="btn small ' + (on ? '' : 'grey') + '" data-act="toggle" data-a="' + key + '">' + (on ? 'ON' : 'OFF') + '</button></div>'; }
 export function helpHTML() {
   return '<div class="card"><h3>Goal</h3><p>You are <b>Bit</b>, a little mining robot. Dig up real minerals, smelt and refine them with real chemistry, research upgrades, and eventually fly to the Moon and an asteroid. Follow the <b>Goals</b> to learn every system.</p></div>' +
-    '<div class="card"><h3>Controls</h3><p><b>PC:</b> ← → / A D move · ↓ / S drill down · push into a wall to drill sideways · ↑ / W / Space thrust · <b>E</b> use building · <b>B</b> encyclopedia · <b>I</b> bag · <b>J</b> goals · <b>Q</b> scan · <b>T</b> teleport beacon · <b>X</b> dynamite · Esc menu.</p>' +
-    '<p><b>Phone:</b> ◀ ▼ ▶ pad on the left, big ▲ to fly, <b>E</b> to use buildings.</p></div>' +
-    '<div class="card"><h3>Tips</h3><ul><li>Your drill works like the <b>Mohs hardness scale</b>: it can only cut materials with a Mohs number ≤ its own. Check the Field Notes.</li>' +
-    '<li>Watch your <b>energy</b>. Flying costs the most. Recharge on the pad.</li><li>Falling fast hurts. Magma hurts more.</li>' +
-    '<li>Machines keep working while you dig (and a bit while you are away).</li><li>The <b>Crusher</b> doubles ore — GregTech style.</li>' +
-    '<li>Every new material unlocks an <b>encyclopedia</b> entry with its formula, structure, uses and trivia.</li></ul></div>';
+    '<div class="card"><h3>Controls</h3><p><b>PC:</b> click the game to grab the mouse (Esc frees it and opens the menu) · <b>WASD</b> / arrows move · mouse looks · hold <b>left mouse</b> (or F) to drill · <b>Space</b> thrusters · <b>Shift</b> dive · <b>E</b> or right-click use · <b>B</b> encyclopedia · <b>I</b> bag · <b>J</b> goals · <b>Q</b> scan · <b>T</b> teleport beacon · <b>X</b> dynamite.</p>' +
+    '<p><b>Phone:</b> left thumb anywhere on the left = move joystick · drag on the right = look · <b>DRILL</b> (hold) · <b>▲</b> thrusters · <b>▼</b> dive · <b>USE</b> near buildings and trees.</p></div>' +
+    '<div class="card"><h3>Tips</h3><ul><li>Your drill works like the <b>Mohs hardness scale</b>: it only cuts materials with a Mohs number ≤ its own. Aim at a block to see its hardness.</li>' +
+    '<li>No battery to worry about — what limits a trip is your <b>cargo space</b>, your <b>drill</b> and how deep you dare to go. Fly back up and land in the base to unload.</li>' +
+    '<li>Ores come in <b>veins</b> of 1–3 minerals that really occur together (galena + sphalerite + fluorite, realgar + orpiment…). The pickup feed shows how rare each find is ("1/5,000").</li>' +
+    '<li>You can walk up one-block steps, so dig staircases. Falling a long way hurts, magma hurts more.</li>' +
+    '<li>Machines keep working while you dig (and a bit while you are away). The <b>Crusher</b> doubles ore — GregTech style.</li>' +
+    '<li>Every new material unlocks an <b>encyclopedia</b> entry with its formula, structure, uses, trivia and rarity.</li></ul></div>';
 }
 function aboutHTML() {
   return '<div class="card"><h3>About</h3><p>Orebit is an educational mining game. Mineral and chemical data (formulas, Mohs hardness, density, crystal systems) were checked against Wikipedia, and uses/trivia are summaries of the linked articles (text: CC BY-SA). Game quantities are simplified for fun.</p>' +
     '<p>Pixel art is drawn in code. Font: Pixelify Sans (SIL Open Font License).</p>' +
-    '<p>Inspired by Motherload, Forager, Terraria and the GregTech mod family.</p></div>';
+    '<p>3D rendering: three.js (MIT). Inspired by Motherload, REx: Reincarnated, Doom, Forager, Terraria and the GregTech mod family.</p></div>';
 }
 
 // ───────── actions ─────────
@@ -395,6 +418,7 @@ function act(a, x, y, el) {
     }
     case 'travel': G.travel(x); return;
     case 'toggle': st.settings[x] = !st.settings[x]; G.applySettings(); break;
+    case 'sens': st.settings.sens = Math.max(0.3, Math.min(3, Math.round(((st.settings.sens || 1) + (+x) * 0.1) * 10) / 10)); G.applySettings(); break;
     case 'touchmode': st.settings.touch = st.settings.touch === 'auto' ? 'on' : st.settings.touch === 'on' ? 'off' : 'auto'; G.applySettings(); break;
     case 'savenow': G.save(); G.ui.toast('Saved!'); break;
     case 'export': PS.exported = exportSave(st); break;
@@ -415,7 +439,7 @@ function act(a, x, y, el) {
 
 function liveUpdate() {
   if (!PS.open) return;
-  if (PS.name === 'factory' && PS.tab === 'machines') {
+  if (PS.open && PS.name === 'factory' && PS.tab === 'machines') {
     for (const mid in G.st.machines) {
       const bar = document.querySelector('[data-prog="' + mid + '"]');
       const stx = document.querySelector('[data-status="' + mid + '"]');

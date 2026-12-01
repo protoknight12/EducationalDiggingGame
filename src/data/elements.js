@@ -6,6 +6,7 @@ export const ELEMENTS = {
   Be: { n: 4, name: 'Beryllium', mass: 9.0122, color: '#c2ff00' },
   C: { n: 6, name: 'Carbon', mass: 12.011, color: '#7a7a7a' },
   O: { n: 8, name: 'Oxygen', mass: 15.999, color: '#ff3b3b' },
+  F: { n: 9, name: 'Fluorine', mass: 18.998, color: '#90e050' },
   Na: { n: 11, name: 'Sodium', mass: 22.990, color: '#ab5cf2' },
   Mg: { n: 12, name: 'Magnesium', mass: 24.305, color: '#8aff00' },
   Al: { n: 13, name: 'Aluminium', mass: 26.982, color: '#bfa6a6' },
@@ -19,10 +20,14 @@ export const ELEMENTS = {
   Fe: { n: 26, name: 'Iron', mass: 55.845, color: '#e06633' },
   Ni: { n: 28, name: 'Nickel', mass: 58.693, color: '#50d050' },
   Cu: { n: 29, name: 'Copper', mass: 63.546, color: '#c88033' },
+  Zn: { n: 30, name: 'Zinc', mass: 65.38, color: '#7d80b0' },
+  As: { n: 33, name: 'Arsenic', mass: 74.922, color: '#bd80e3' },
   Sn: { n: 50, name: 'Tin', mass: 118.71, color: '#668080' },
+  Sb: { n: 51, name: 'Antimony', mass: 121.76, color: '#9e63b5' },
   W: { n: 74, name: 'Tungsten', mass: 183.84, color: '#2194d6' },
   Pt: { n: 78, name: 'Platinum', mass: 195.08, color: '#d0d0e0' },
   Au: { n: 79, name: 'Gold', mass: 196.97, color: '#ffd123' },
+  Hg: { n: 80, name: 'Mercury', mass: 200.59, color: '#b8b8d0' },
   Pb: { n: 82, name: 'Lead', mass: 207.2, color: '#575961' }
 };
 

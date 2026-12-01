@@ -151,6 +151,16 @@ function drawHost(ctx, style, pal, seed) {
         px(ctx, x + 1, y, li); px(ctx, x, y + 1, li); px(ctx, x + 2, y + 1, li); px(ctx, x + 1, y + 2, li); px(ctx, x + 1, y + 1, hi);
       }
       break;
+    case 'concrete':
+      rect(ctx, 0, 0, 16, 16, li);
+      for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
+        r = R(x, y, seed);
+        if (r < 0.1) px(ctx, x, y, mi); else if (r > 0.96) px(ctx, x, y, hi);
+      }
+      rect(ctx, 0, 0, 16, 1, mi); rect(ctx, 0, 0, 1, 16, mi);
+      rect(ctx, 0, 15, 16, 1, dk); rect(ctx, 15, 0, 1, 16, dk);
+      for (x = 1; x < 15; x += 4) { px(ctx, x, 1, '#ffd84a'); px(ctx, x + 1, 1, '#ffd84a'); }
+      break;
     default:
       rect(ctx, 0, 0, 16, 16, mi);
   }

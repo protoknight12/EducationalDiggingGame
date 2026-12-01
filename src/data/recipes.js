@@ -26,7 +26,7 @@ export const MACHINES = [
     desc: 'Lead-lined vessel for acids, bases and chlorination.', wiki: 'Contact_process' },
   { id: 'hpht', name: 'HPHT Press', real: 'Belt / cubic press', cost: [['steel', 10], ['wc', 4], ['motor', 2]], coins: 1000,
     desc: 'Squeezes graphite at ~5 GPa and ~1500 °C between tungsten carbide anvils until it becomes diamond.', wiki: 'Synthetic_diamond' },
-  { id: 'launchpad', name: 'Launch Pad', real: 'Launch complex', cost: [['steel', 16], ['brick', 24], ['quicklime', 8]], coins: 800,
+  { id: 'launchpad', name: 'Launch Pad', real: 'Launch complex', cost: [['steel', 16], ['brick', 24], ['quicklime', 8], ['plaster', 6]], coins: 800,
     desc: 'Concrete pad and tower for rockets. Rockets themselves are unlocked in the Lab.', wiki: null, noRecipes: true }
 ];
 
@@ -44,12 +44,24 @@ export const RECIPES = [
     eq: '2PbS + 3O2 → 2PbO + 2SO2; PbO + C → Pb + CO', note: 'Roast the sulfide in air, then reduce the oxide with carbon.' },
   { id: 'glass', m: 'furnace', in: [['sand', 2], ['#fuel', 1]], out: [['glass', 1]], t: 4,
     eq: 'SiO2 (crystal) → SiO2 (glass)', note: 'Melt silica and cool it fast so it can\'t re-crystallize.' },
+  { id: 'smelt_cu_az', m: 'furnace', in: [['azurite', 1, 'crushed_azurite'], ['#fuel', 1]], out: [['copper', 3]], t: 5,
+    eq: 'Cu3(CO3)2(OH)2 → 3CuO + 2CO2 + H2O; CuO + C → Cu + CO', note: 'Three copper atoms per formula unit, so azurite gives 3 copper.' },
+  { id: 'smelt_zn', m: 'furnace', in: [['sphalerite', 1, 'crushed_sphalerite'], ['#fuel', 2]], out: [['zinc', 1]], t: 5,
+    eq: '2ZnS + 3O2 → 2ZnO + 2SO2; ZnO + C → Zn (vapour) + CO', note: 'Roast the sulfide, then reduce it. Zinc boils at 907 °C, so it is condensed from vapour.' },
+  { id: 'smelt_sb', m: 'furnace', in: [['stibnite', 1, 'crushed_stibnite'], ['iron', 1]], out: [['antimony', 2]], t: 5,
+    eq: 'Sb2S3 + 3Fe → 2Sb + 3FeS', note: 'Iron precipitation: iron steals the sulfur from stibnite, leaving antimony metal.' },
+  { id: 'roast_hg', m: 'furnace', in: [['cinnabar', 1, 'crushed_cinnabar'], ['#fuel', 1]], out: [['mercury', 1]], t: 4,
+    eq: 'HgS + O2 → Hg + SO2', note: 'Roasting drives mercury off as vapour, which condenses into liquid metal.' },
+  { id: 'plaster', m: 'furnace', in: [['gypsum', 2], ['#fuel', 1]], out: [['plaster', 2]], t: 3,
+    eq: 'CaSO4·2H2O → CaSO4·½H2O + 1½H2O', note: 'Gentle heating (~150 °C) drives off most of the water: plaster of Paris.' },
   { id: 'quicklime', m: 'furnace', in: [['limestone', 1], ['#fuel', 1]], out: [['quicklime', 1]], t: 3,
     eq: 'CaCO3 → CaO + CO2', note: 'Calcination at ~900 °C, like a lime kiln.' },
 
   // Alloy smelter
   { id: 'bronze', m: 'alloy', in: [['copper', 3], ['tin', 1]], out: [['bronze', 4]], t: 4,
     eq: '3Cu + Sn → bronze alloy', note: 'Tin atoms dissolve into the copper lattice and stiffen it.' },
+  { id: 'brass', m: 'alloy', in: [['copper', 2], ['zinc', 1]], out: [['brass', 3]], t: 4,
+    eq: '2Cu + Zn → brass alloy', note: 'Zinc dissolves in copper; real brass has 3–45% zinc.' },
 
   // Crusher (ore doubling)
   { id: 'crush_malachite', m: 'crusher', in: [['malachite', 1]], out: [['crushed_malachite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
@@ -61,11 +73,23 @@ export const RECIPES = [
   { id: 'crush_spodumene', m: 'crusher', in: [['spodumene', 1]], out: [['crushed_spodumene', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
   { id: 'crush_ilmenite', m: 'crusher', in: [['ilmenite', 1]], out: [['crushed_ilmenite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
   { id: 'crush_kamacite', m: 'crusher', in: [['kamacite', 1]], out: [['crushed_kamacite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_azurite', m: 'crusher', in: [['azurite', 1]], out: [['crushed_azurite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_magnetite', m: 'crusher', in: [['magnetite', 1]], out: [['crushed_magnetite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_sphalerite', m: 'crusher', in: [['sphalerite', 1]], out: [['crushed_sphalerite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_chalcopyrite', m: 'crusher', in: [['chalcopyrite', 1]], out: [['crushed_chalcopyrite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_stibnite', m: 'crusher', in: [['stibnite', 1]], out: [['crushed_stibnite', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
+  { id: 'crush_cinnabar', m: 'crusher', in: [['cinnabar', 1]], out: [['crushed_cinnabar', 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' },
   { id: 'crush_quartz', m: 'crusher', in: [['quartz', 1]], out: [['sand', 3]], t: 2, eq: 'mechanical: no reaction', note: 'Pure quartz sand for glass.' },
 
   // Blast furnace
   { id: 'iron', m: 'blast', in: [['hematite', 1, 'crushed_hematite'], ['#fuel', 1], ['limestone', 1]], out: [['iron', 2]], t: 5,
     eq: 'Fe2O3 + 3CO → 2Fe + 3CO2', note: 'Coke burns to CO, which reduces the ore. Limestone flux carries impurities off as slag.' },
+  { id: 'iron_mag', m: 'blast', in: [['magnetite', 1, 'crushed_magnetite'], ['#fuel', 2], ['limestone', 1]], out: [['iron', 3]], t: 6,
+    eq: 'Fe3O4 + 4CO → 3Fe + 4CO2', note: 'Magnetite is 72% iron — three iron atoms per formula unit.' },
+  { id: 'smelt_cpy', m: 'blast', in: [['chalcopyrite', 2, 'crushed_chalcopyrite'], ['sand', 1], ['#fuel', 1]], out: [['copper', 2], ['sulfur', 1]], t: 6,
+    eq: '2CuFeS2 + 5O2 + 2SiO2 → 2Cu + 2FeSiO3 + 4SO2', note: 'Simplified flash smelting: silica flux carries iron off as slag; the SO2 is captured as sulfur.' },
+  { id: 'steel_flux', m: 'blast', in: [['iron', 2], ['#fuel', 1], ['fluorite', 1]], out: [['steel', 3]], t: 6,
+    eq: 'Fe + C → steel; CaF2 thins the slag', note: 'Fluorite flux makes the slag runny so impurities leave the steel more easily.' },
   { id: 'steel', m: 'blast', in: [['iron', 2], ['#fuel', 1]], out: [['steel', 2]], t: 6,
     eq: 'Fe + C → Fe–C (0.2–2% C)', note: 'Cementation: carbon slowly diffuses into hot iron, turning it into steel.' },
   { id: 'silicon', m: 'blast', in: [['quartz', 1], ['#fuel', 2]], out: [['silicon', 1]], t: 6,
@@ -82,8 +106,8 @@ export const RECIPES = [
   { id: 'motor', m: 'assembler', in: [['iron', 2], ['wire', 4]], out: [['motor', 1]], t: 5, eq: 'F = I·L × B', note: 'Current in a magnetic field feels a force — the Lorentz force spins the shaft.' },
   { id: 'circuit', m: 'assembler', in: [['silicon', 1], ['wire', 2], ['gold', 1], ['glass', 1]], out: [['circuit', 1]], t: 6,
     eq: 'Si chips + Cu traces + Au contacts', note: 'Glass fiber board, copper traces, gold contacts, silicon chips.' },
-  { id: 'pbcell', m: 'assembler', in: [['lead', 2], ['h2so4', 1]], out: [['pbcell', 1]], t: 5,
-    eq: 'Pb + PbO2 + 2H2SO4 ⇌ 2PbSO4 + 2H2O', note: 'Discharging turns both plates into lead sulfate; charging reverses it.' },
+  { id: 'pbcell', m: 'assembler', in: [['lead', 2], ['antimony', 1], ['h2so4', 1]], out: [['pbcell', 1]], t: 5,
+    eq: 'Pb + PbO2 + 2H2SO4 ⇌ 2PbSO4 + 2H2O', note: 'Antimony hardens the lead grids. Discharging turns both plates into lead sulfate; charging reverses it.' },
   { id: 'licell', m: 'assembler', in: [['li2co3', 1], ['graphite', 1], ['aluminium', 1], ['copper', 1], ['iron', 1]], out: [['licell', 1]], t: 6,
     eq: 'LiC6 + FePO4 ⇌ C6 + LiFePO4', note: 'LFP chemistry: Li⁺ moves between graphite and iron phosphate. Al and Cu foils collect current.' },
   { id: 'rubylaser', m: 'assembler', in: [['ruby', 1], ['glass', 1], ['circuit', 1], ['wire', 2]], out: [['rubylaser', 1]], t: 8,
@@ -109,6 +133,8 @@ export const RECIPES = [
   // Chemical reactor
   { id: 'h2so4', m: 'chem', in: [['sulfur', 1], ['oxygen', 1], ['water', 1]], out: [['h2so4', 1]], t: 5,
     eq: 'S + O2 → SO2; 2SO2 + O2 → 2SO3; SO3 + H2O → H2SO4', note: 'Contact process (catalyst: V2O5, originally platinum).' },
+  { id: 'h2so4_py', m: 'chem', in: [['pyrite', 1], ['oxygen', 3], ['water', 2]], out: [['h2so4', 2], ['hematite', 1]], t: 6,
+    eq: '4FeS2 + 11O2 → 2Fe2O3 + 8SO2; SO2 → SO3 → H2SO4', note: 'Roasting pyrite was the classic sulfuric acid route; the iron is left as hematite.' },
   { id: 'rubber', m: 'chem', in: [['latex', 2], ['sulfur', 1]], out: [['rubber', 2]], t: 5,
     eq: '(C5H8)n + S → cross-linked rubber', note: 'Vulcanization: sulfur bridges tie the polymer chains together.' },
   { id: 'bayer', m: 'chem', in: [['bauxite', 1, 'crushed_bauxite'], ['naoh', 1]], out: [['alumina', 1]], t: 5,

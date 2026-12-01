@@ -21,7 +21,10 @@ MACHINES.forEach(m => m.cost.forEach(c => check(ITEMS[c[0]], 'machine ' + m.id +
 SKILLS.forEach(s => { s.cost.forEach(c => check(ITEMS[c[0]], 'skill ' + s.id + ' cost ' + c[0])); s.req.forEach(r => check(SKILLS.some(x => x.id === r), 'skill req ' + r)); });
 ORES.forEach(o => { if (o) check(ITEMS[o.item], 'ore item ' + o.item); });
 HOSTS.forEach(h => { if (h && h.item) check(ITEMS[h.item], 'host item ' + h.item); if (h && h.drop) check(ITEMS[h.drop], 'host drop ' + h.drop); });
-for (const w in WORLDS) WORLDS[w].ores.forEach(s => check(ORES.some(o => o && o.key === s.o), 'world ore ' + s.o));
+for (const w in WORLDS) {
+  WORLDS[w].veins.forEach(v => { check(v.min.length >= 1 && v.min.length <= 3, 'vein ' + v.id + ' has 1-3 minerals'); v.min.forEach(m => check(ORES.some(o => o && o.key === m[0]), 'vein ore ' + m[0])); if (v.note) check(ITEMS[v.note], 'vein note ' + v.note); });
+  (WORLDS[w].scatter || []).forEach(s => check(ORES.some(o => o && o.key === s.o), 'scatter ore ' + s.o));
+}
 
 // ── encyclopedia fields + formulas parse to known elements
 ENCYCLOPEDIA_IDS.forEach(id => {
@@ -79,7 +82,10 @@ while (changed && round++ < 60) {
     if (w === 'moon' && !flags.moon) continue;
     if (w === 'asteroid' && !flags.asteroid) continue;
     const depth = reachableDepth(w, power);
-    WORLDS[w].ores.forEach(s => {
+    const specs = [];
+    WORLDS[w].veins.forEach(v => v.min.forEach(m => specs.push({ o: m[0], y: v.y, hosts: v.hosts })));
+    (WORLDS[w].scatter || []).forEach(s => specs.push(s));
+    specs.forEach(s => {
       const o = ORES.find(x => x && x.key === s.o);
       if (s.y[0] <= depth && o.digMohs <= power && s.hosts.some(h => HOSTS[h].digMohs <= power || h === T.SAND || h === T.CLAY)) add(o.item, 'dig ' + w + ' (power ' + power + ')');
     });
@@ -111,4 +117,18 @@ check(flags.moon && flags.asteroid, 'space travel unlockable');
 console.log('progression rounds:', round, '| items', have.size + '/' + Object.keys(ITEMS).length, '| machines', built.size + '/' + MACHINES.length, '| skills', skills.size + '/' + SKILLS.length, '| quests', QUESTS.length, '| encyclopedia entries', ENCYCLOPEDIA_IDS.length);
 if (process.argv.includes('-v')) console.log(log.join('\n'));
 console.log(fails ? fails + ' FAILURES' : 'ALL CHECKS PASSED');
+
+// ── world generation: every vein mineral actually spawns, base pad is solid, saves round-trip
+const { World } = await import('../src/game/voxel.js');
+for (const id of ['earth', 'moon', 'asteroid']) {
+  const w = new World(id, 4242, null);
+  WORLDS[id].veins.forEach(v => v.min.forEach(m => check(w.rarity(m[0]), id + ': ' + m[0] + ' never generated')));
+  (WORLDS[id].scatter || []).forEach(s => check(w.rarity(s.o), id + ': scatter ' + s.o + ' never generated'));
+  const b = WORLDS[id].base;
+  check(w.hostAt(b[0], 0, b[1]) === T.PAD, id + ': base pad present');
+  w.dig(5, 3, 30); w.dig(6, 3, 30); w.dig(40, 50 % w.h, 20);
+  const w2 = new World(id, 4242, w.packDug());
+  check(w2.hostAt(5, 3, 30) === T.AIR && w2.hostAt(6, 3, 30) === T.AIR && w2.hostAt(7, 3, 30) === w.hostAt(7, 3, 30), id + ': dug round-trip');
+}
+console.log(fails ? fails + ' FAILURES (after worldgen)' : 'WORLDGEN OK');
 process.exit(fails ? 1 : 0);
