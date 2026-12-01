@@ -12,7 +12,7 @@ import { initRender, resizeRender, render, setWorld, renderState, setBillboardCa
 import { buildTiles } from './gfx/tiles.js';
 import { tree } from './gfx/scenery.js';
 import { robotPortrait } from './gfx/robot.js';
-import { input, initInput, initTouch, releaseAll, consume, clearPressed, unlockPointer } from './engine/input.js';
+import { input, initInput, initTouch, releaseAll, consume, clearPressed, unlockPointer, lockPointer, needsClickToPlay } from './engine/input.js';
 import { initAudio, resumeAudio, setSound, sfx, thrust } from './engine/audio.js';
 import { initHud, updateHud, toast, hint, resetHudCache, feed, shake, flash, drawOverlay, hudFx } from './ui/hud.js';
 import { initMenus, openPanel, closePanel, isOpen, helpHTML, currentPanel, inInventory } from './ui/menus.js';
@@ -32,10 +32,11 @@ const G = {
   }
 };
 window.__orebit = G; // handy for debugging in the console
+G.input = input;
 G.P = P;
 
 let cv, lastT = 0, acc = 0, hudT = 0, saveT = 0, questT = 0, perf = { sum: 0, n: 0, t: 0 }, prevJobs = {};
-let travelAnim = null, titleT = 0, unlockingForPanel = false;
+let travelAnim = null, titleT = 0, unlockingForPanel = false, relockOnClose = false;
 const rarityCache = {};
 
 // ───────── game API used by other modules ─────────
@@ -126,8 +127,13 @@ G.uiButton = function (name) {
 G.onPanel = function (open) {
   G.paused = open;
   releaseAll(); clearPressed(); thrust(false);
-  if (open && input.locked) { unlockingForPanel = true; unlockPointer(); }
-  if (!open) { resetHudCache(); checkQuests(); }
+  if (open && input.locked) { unlockingForPanel = true; relockOnClose = true; unlockPointer(); }
+  if (!open) {
+    resetHudCache(); checkQuests();
+    // closing a panel is a click or key press, so the browser lets us grab the mouse again right away
+    // (no extra click on the game needed); if it refuses, the "click to play" prompt shows
+    if (relockOnClose || input.lockFailed) { relockOnClose = false; lockPointer(cv); }
+  }
 };
 G.afterChange = function () { recomputeStats(G.st); resetHudCache(); checkQuests(); G.factoryDirty = false; };
 G.onJobStarted = function () { };
@@ -308,7 +314,11 @@ function frame(t) {
     draw(Math.min(0.1, acc)); acc = 0;
   } else draw(dt);
   hudT -= dt;
-  if (hudT <= 0 && G.started) { hudT = 0.1; updateHud(G); }
+  if (hudT <= 0 && G.started) {
+    hudT = 0.1; updateHud(G);
+    const ck = document.getElementById('clickPlay');
+    if (ck) ck.classList.toggle('hidden', !(needsClickToPlay() && !isOpen() && !travelAnim));
+  }
   // auto low-effects on slow devices
   if (G.started && !G.st.settings.lowfx) {
     perf.sum += dt; perf.n++; perf.t += dt;
@@ -355,6 +365,7 @@ function showTitle(hasSave) {
     document.getElementById('hud').classList.remove('hidden');
     applySettings();
     checkQuests();
+    lockPointer(cv);   // the Start/Continue click counts as a user gesture: grab the mouse right away
     if (!fresh) {
       if (G.st.migrated) { delete G.st.migrated; toast('<b>Orebit is 3D now!</b> Your coins, storage, machines, research and encyclopedia came along. The mines start fresh.', { dur: 8000 }); }
       hint('Welcome back! Current goal: ' + (currentQuest(G.st) ? currentQuest(G.st).title : 'explore!'));
@@ -385,9 +396,12 @@ function boot() {
   G.loadState(saved || newState());
   initInput(cv, function () { resumeAudio(); }, function () {
     if (unlockingForPanel) { unlockingForPanel = false; return; }
-    if (G.started && !isOpen()) openPanel('menu');
+    if (G.started && !isOpen()) { openPanel('menu'); relockOnClose = true; }
   });
   initTouch(document.getElementById('touch'), function () { applySettings(); });
+  // "click to play" prompt: clicking it grabs the mouse (it sits above the canvas)
+  const ck = document.getElementById('clickPlay');
+  if (ck) ck.addEventListener('mousedown', function (e) { e.preventDefault(); resumeAudio(); lockPointer(cv); });
   initHud(G);
   initMenus(G);
   window.addEventListener('resize', resize);

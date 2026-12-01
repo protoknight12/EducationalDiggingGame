@@ -7,7 +7,7 @@ export const input = {
   drill: false,
   lookDX: 0, lookDY: 0,     // accumulated look deltas in pixels, consumed each frame
   pressed: {},              // one-shot: action, scan, beacon, dynamite, menu, book, inventory, quests
-  usingTouch: false, locked: false, enabled: true
+  usingTouch: false, locked: false, enabled: true, lockFailed: false
 };
 
 const keys = {};
@@ -45,31 +45,67 @@ export function initInput(canvas, onAnyInput, onUnlock) {
   });
   window.addEventListener('blur', releaseAll);
 
-  // mouse: click locks the pointer; without lock, drag to look and hold left to drill
+  // mouse. With pointer lock available, a click on the game only grabs the mouse (it doesn't also
+  // drill / use), so re-entering the game never fires an accidental action. Without lock
+  // (tests, input.noLock, browsers without the API) drag-to-look + hold-left-to-drill.
+  lockCanvas = canvas;
+  const canLock = function () { return !!canvas.requestPointerLock && !input.noLock; };
   let dragging = false, lx = 0, ly = 0;
   canvas.addEventListener('mousedown', function (e) {
     if (input.usingTouch || !input.enabled) return;
     if (onAnyInput) onAnyInput();
-    if (!input.locked && canvas.requestPointerLock && !input.noLock) { try { canvas.requestPointerLock(); } catch (err) { /* ignore */ } }
+    if (!input.locked && canLock()) { e.preventDefault(); lockPointer(canvas); return; }
     if (e.button === 0) input.drill = true;
     if (e.button === 2) input.pressed.action = true;
-    dragging = true; lx = e.clientX; ly = e.clientY;
+    if (!input.locked) { dragging = true; lx = e.clientX; ly = e.clientY; }
   });
   window.addEventListener('mouseup', function (e) { if (e.button === 0) input.drill = false; dragging = false; });
+  // releasing the button outside the window never sends mouseup: stop dragging when the mouse leaves
+  document.addEventListener('mouseleave', function () { dragging = false; if (!input.locked) input.drill = false; });
   window.addEventListener('mousemove', function (e) {
-    if (input.locked) { input.lookDX += e.movementX || 0; input.lookDY += e.movementY || 0; }
-    else if (dragging) { input.lookDX += e.clientX - lx; input.lookDY += e.clientY - ly; lx = e.clientX; ly = e.clientY; }
+    if (input.locked) {
+      if (skipMoves > 0) { skipMoves--; return; }          // first event after locking can carry a jump
+      const dx = e.movementX || 0, dy = e.movementY || 0;
+      // Chrome on Windows occasionally reports huge bogus deltas (cursor warping across the screen);
+      // drop those instead of spinning the camera
+      if (Math.abs(dx) > 250 || Math.abs(dy) > 250) return;
+      input.lookDX += dx; input.lookDY += dy;
+    } else if (dragging) { input.lookDX += e.clientX - lx; input.lookDY += e.clientY - ly; lx = e.clientX; ly = e.clientY; }
   });
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   document.addEventListener('pointerlockchange', function () {
     const was = input.locked;
     input.locked = document.pointerLockElement === canvas;
+    if (input.locked) { skipMoves = 1; input.lockFailed = false; releaseAll(); }
     if (was && !input.locked) { releaseAll(); if (onUnlock) onUnlock(); }
   });
+  document.addEventListener('pointerlockerror', function () { input.lockFailed = true; });
 }
 
-export function lockPointer(canvas) { if (!input.usingTouch && canvas.requestPointerLock && !input.noLock) { try { canvas.requestPointerLock(); } catch (e) { /* ignore */ } } }
+let lockCanvas = null, skipMoves = 0;
+// Request pointer lock. Prefers raw (unaccelerated) mouse movement where supported, falls back to
+// a plain request, and never throws. Browsers refuse a new lock for ~1 s after the user pressed
+// Esc to leave one; then input.lockFailed is set and the "click to play" prompt stays up.
+export function lockPointer(canvas) {
+  canvas = canvas || lockCanvas;
+  if (!canvas || input.usingTouch || input.noLock || !canvas.requestPointerLock || input.locked) return;
+  const fail = function () { input.lockFailed = true; };
+  const plain = function () {
+    try { const q = canvas.requestPointerLock(); if (q && q.catch) q.catch(fail); } catch (e) { fail(); }
+  };
+  try {
+    const p = canvas.requestPointerLock({ unadjustedMovement: true });
+    if (p && p.catch) p.catch(function (err) {
+      // NotSupportedError → no raw input on this OS; retry plainly. Anything else (cooldown) → prompt.
+      if (err && err.name === 'NotSupportedError') plain(); else fail();
+    });
+  } catch (e) { plain(); }
+}
 export function unlockPointer() { if (document.exitPointerLock && input.locked) document.exitPointerLock(); }
+// true when the desktop player should be told to click to grab the mouse
+export function needsClickToPlay() {
+  return !input.usingTouch && !input.noLock && !!(lockCanvas && lockCanvas.requestPointerLock) && !input.locked;
+}
 
 export function releaseAll() {
   for (const k in keys) keys[k] = false;

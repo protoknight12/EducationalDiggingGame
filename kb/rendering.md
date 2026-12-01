@@ -27,5 +27,10 @@ No real lights. At the surface: sky-coloured fog far away. Underground (depth > 
 - Particles: one `Points` cloud (square pixels, gravity). X-ray points (`depthTest:false`) for the geologist sparkle and the laser scanner.
 - Target: yellow/red `LineSegments` box + crack-stage box overlay.
 
+## Sprites & finishing pass
+- `src/gfx/sprites.js`: hand-drawn sprites authored in the **pixel-art MCP editor** (palette `orebit`), stored as text rows + colour map and drawn with `drawTemplate` — still no image files. Currently **Bit** (32×32 portrait, `robotPortrait`) and the **Research Lab** building. To edit: `draw_grid` the rows into the MCP, change, `read_grid` back.
+- The item icon `chunk` template (most ores) was redrawn the same way as a faceted rock.
+- `scenery.js polish()`: shared finishing pass on procedural buildings, trees and machine icons — fills gaps in the dark outline, lights top/left edges and shades bottom/right ones (light from the top-left), darkens the bottom rows a little. Hand-drawn sprites skip it.
+
 ## Overlay canvas (`#ov`, hud.js `drawOverlay`)
 Same low resolution as the 3D canvas: crosshair, drill progress ring, **Minecraft-style held drill viewmodel** (bottom-right, tilted toward the crosshair, swings while mining; bit = cylinder-shaded cone lit from the left with two helical flutes that scroll while spinning, tier colours from `robot.js DRILL_COLORS`), magma tint, hurt flash, travel fade.

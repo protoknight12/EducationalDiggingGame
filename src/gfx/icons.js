@@ -3,11 +3,11 @@ import { canvas, drawTemplate, palMap, rect, px, shade } from './pixel.js';
 import { ITEMS } from '../data/items.js';
 
 export const TPL = {
-  chunk: [
-    '................', '................', '......oooo......', '....oohhllo.....',
-    '...ohhlllmmo....', '..ohlllmmmmmo...', '..ohllmmmmmmdo..', '.ohllmmmmmmmddo.',
-    '.olllmmmmmmdddo.', '.olmmmmmmmddddo.', '.olmmmmmmddddo..', '..odmmmmdddddo..',
-    '..oddddddddoo...', '...ooooooooo....', '................', '................'],
+  chunk: [  // faceted rock (lit top face, shaded sides) — drawn in the pixel-art MCP editor
+    '................', '................', '.......oooo.....', '.....oohhhho....',
+    '....ohwhhhhhoo..', '...ohhhhhhhhlmo.', '..ohhhhhhhhllmo.', '..olhhhhhhllmmo.',
+    '.ollllhhhllmmmdo', '.olllllhlmmmmddo', '.ollllllmmmmmddo', '..ollllmmmmmddo.',
+    '..odlllmmmdddo..', '...oddlmmdddo...', '....oooooooo....', '................'],
   gem: [
     '................', '................', '................', '....oooooooo....',
     '...ohwhllllmo...', '..ohhhllllmmmo..', '.oooooooooooooo.', '.ohhllllllmmmdo.',

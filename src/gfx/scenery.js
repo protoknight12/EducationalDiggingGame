@@ -2,6 +2,7 @@
 import { canvas, rect, px, shade } from './pixel.js';
 import { hash2 } from '../util.js';
 import { textCanvas } from './font.js';
+import { spriteCanvas } from './sprites.js';
 
 function disc(ctx, cx, cy, r, col) {
   ctx.fillStyle = col;
@@ -15,6 +16,47 @@ function outlineBox(ctx, x, y, w, h, fill, ol) {
   rect(ctx, x + 1, y + 1, w - 2, h - 2, fill);
 }
 const OL = '#1c1a2c';
+
+// Shared finishing pass for sprites (buildings, trees, machine icons): fills any gap in the
+// dark outline, lights edges facing the top-left and shades edges facing the bottom-right
+// (one consistent light direction), and darkens the bottom rows a touch so things sit on the
+// ground. Pure pixel maths on the canvas, run once per sprite (results are cached).
+function polish(c, opts) {
+  opts = opts || {};
+  const w = c.width, h = c.height, g = c.getContext('2d');
+  const im = g.getImageData(0, 0, w, h), d = im.data;
+  const A = function (x, y) { return x < 0 || y < 0 || x >= w || y >= h ? 0 : d[(y * w + x) * 4 + 3]; };
+  const dark = function (i) { return d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 < 48; };
+  const out = new Uint8ClampedArray(d);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (d[i + 3] < 128) {
+      // outline: transparent pixel touching an opaque, non-outline pixel
+      if (opts.outline !== false) {
+        const nb = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]];
+        for (let k = 0; k < 4; k++) {
+          const nx = nb[k][0], ny = nb[k][1];
+          if (A(nx, ny) >= 128 && !dark((ny * w + nx) * 4)) { out[i] = 28; out[i + 1] = 26; out[i + 2] = 44; out[i + 3] = 255; break; }
+        }
+      }
+      continue;
+    }
+    if (dark(i)) continue;
+    // rim light / shade from neighbours that are outline or empty
+    const edge = function (nx, ny) { if (A(nx, ny) < 128) return true; const j = (ny * w + nx) * 4; return dark(j); };
+    let f = 0;
+    if (edge(x - 1, y)) f += 0.14;
+    if (edge(x, y - 1)) f += 0.10;
+    if (edge(x + 1, y)) f -= 0.18;
+    if (edge(x, y + 1)) f -= 0.12;
+    if (opts.ground !== false) { const gy = (y - (h - 6)) / 6; if (gy > 0) f -= gy * 0.12; }
+    if (f > 0) { out[i] += (255 - d[i]) * f; out[i + 1] += (255 - d[i + 1]) * f; out[i + 2] += (255 - d[i + 2]) * f; }
+    else if (f < 0) { out[i] = d[i] * (1 + f); out[i + 1] = d[i + 1] * (1 + f); out[i + 2] = d[i + 2] * (1 + f); }
+  }
+  im.data.set(out);
+  g.putImageData(im, 0, 0);
+  return c;
+}
 
 function brickWall(ctx, x, y, w, h, base) {
   rect(ctx, x, y, w, h, base);
@@ -95,24 +137,10 @@ export function building(id, state) {
       break;
     }
     case 'lab': {
-      c = canvas(64, 48); ctx = c.getContext('2d');
-      // dome
-      disc(ctx, 32, 16, 14, OL); disc(ctx, 32, 16, 13, '#e4ecf8'); rect(ctx, 16, 16, 32, 14, 'rgba(0,0,0,0)');
-      ctx.clearRect(0, 17, 64, 14);
-      rect(ctx, 29, 3, 6, 14, '#3a4466'); rect(ctx, 30, 4, 2, 12, '#62f6ff');
-      for (let x = 22; x < 42; x += 3) px(ctx, x, 10, '#b8c6dc');
-      // antenna
-      rect(ctx, 50, 0, 1, 14, OL); px(ctx, 50, 0, '#ff4f6d'); rect(ctx, 48, 6, 5, 1, OL);
-      // body
-      rect(ctx, 4, 16, 56, 32, OL); rect(ctx, 5, 17, 54, 31, '#c8d4e8');
-      for (let y = 20; y < 48; y += 6) rect(ctx, 5, y, 54, 1, '#aab8d0');
-      rect(ctx, 5, 17, 54, 2, '#eaf2ff');
-      // round window with flask
-      disc(ctx, 18, 30, 6, OL); disc(ctx, 18, 30, 5, '#2f3d66');
-      rect(ctx, 17, 26, 3, 3, '#e8f4ff'); rect(ctx, 15, 29, 7, 4, '#7dffb0'); rect(ctx, 16, 28, 5, 1, '#e8f4ff');
-      // door
-      outlineBox(ctx, 36, 30, 14, 18, '#5a6a96', OL); rect(ctx, 37, 31, 12, 3, '#8a9ac6'); px(ctx, 47, 40, '#ffd84a');
-      break;
+      // hand-drawn in the pixel-art editor (see sprites.js); already shaded, so skip polish
+      c = canvas(64, 48); c.getContext('2d').drawImage(spriteCanvas('lab'), 0, 0);
+      B[key] = c;
+      return c;
     }
     case 'rocket': {
       c = canvas(64, 96); ctx = c.getContext('2d');
@@ -178,7 +206,7 @@ export function building(id, state) {
       break;
     }
   }
-  B[key] = c;
+  B[key] = polish(c);
   return c;
 }
 
@@ -227,7 +255,7 @@ export function tree(kind, stump) {
       }
     }
   }
-  TREES[key] = c;
+  TREES[key] = polish(c);
   return c;
 }
 
@@ -347,7 +375,7 @@ export function machineIcon(id) {
       rect(ctx, 12, 4, 6, 16, OL); rect(ctx, 13, 5, 4, 15, '#f4f6fa'); rect(ctx, 13, 3, 4, 2, '#e8473a'); px(ctx, 14, 2, '#e8473a');
       break;
   }
-  MI[id] = c;
+  MI[id] = polish(c, { ground: false });
   return c;
 }
 

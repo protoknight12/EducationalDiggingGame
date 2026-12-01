@@ -1,5 +1,6 @@
 // "Bit" — the little mining robot. Hand-drawn 16x16 pixel art, pre-rendered into frames.
 import { canvas, drawTemplate, px } from './pixel.js';
+import { spriteCanvas } from './sprites.js';
 
 const BODY = [
   '.......kk.......',
@@ -92,9 +93,10 @@ export function drillTier(power) {
   return 'copper';
 }
 
-// Big robot portrait for menus/title (scaled template)
-export function robotPortrait(scale, eyes) {
-  const f = robotFrame({ tread: 0, eyes: eyes || 'happy', tip: true, flip: false });
+// Big robot portrait for menus/title: the 32×32 hand-drawn Bit from sprites.js, scaled so the
+// result is still 16*scale px like before.
+export function robotPortrait(scale) {
+  const f = spriteCanvas('bit');
   const c = canvas(16 * scale, 16 * scale), ctx = c.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(f, 0, 0, 16 * scale, 16 * scale);
