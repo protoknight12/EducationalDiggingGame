@@ -1,5 +1,7 @@
 // Encyclopedia: discovery-unlocked entries with formula, composition, structure diagram, properties, uses, trivia.
-import { ITEMS, CATS, ENCYCLOPEDIA_IDS } from '../data/items.js';
+import { ITEMS, CATS, ENCYCLOPEDIA_IDS, ITEM_OF_ELEMENT } from '../data/items.js';
+import { ELEMENTS } from '../data/elements.js';
+import { LATER_PHASE, PHASE_NAME } from '../data/phase1.js';
 import { RECIPES, MACHINES } from '../data/recipes.js';
 import { SKILLS } from '../data/skills.js';
 import { WORLDS, HOSTS } from '../data/worlds.js';
@@ -62,8 +64,15 @@ function fmtRange(v, unit) {
   return v + (unit || '');
 }
 
+// number of elements the player has isolated (discovered the element item)
+export function elementsFound(G) {
+  let n = 0;
+  for (const sym in ITEM_OF_ELEMENT) if (G.st.discovered[ITEM_OF_ELEMENT[sym]]) n++;
+  return n;
+}
+
 export function bookTabs(G, PS) {
-  return CATS.map(function (c) {
+  return '<button class="tab' + (PS.tab === 'ptable' ? ' on' : '') + '" data-tab="ptable">Periodic Table <span class="muted">' + elementsFound(G) + '/118</span></button>' + CATS.map(function (c) {
     const ids = ENCYCLOPEDIA_IDS.filter(function (id) { return ITEMS[id].cat === c.id; });
     const done = ids.filter(function (id) { return G.st.discovered[id]; }).length;
     return '<button class="tab' + (c.id === PS.tab ? ' on' : '') + '" data-tab="' + c.id + '">' + c.name + ' <span class="muted">' + done + '/' + ids.length + '</span></button>';
@@ -74,6 +83,7 @@ export function renderEncyclopedia(G, PS) {
   if (PS.lastTab !== PS.tab && PS.book) PS.book.entry = null; // switching tabs returns to the grid
   PS.lastTab = PS.tab;
   if (PS.book && PS.book.entry) return entryHTML(G, PS.book.entry);
+  if (PS.tab === 'ptable') return periodicTableHTML(G, PS);
   const p = encyProgress(G.st);
   let h = '<div class="flex" style="margin-bottom:8px"><div class="grow">Discovered <b class="gold">' + p.done + '/' + p.total + '</b> — every new material you find or make unlocks an entry (+coins!).</div></div>';
   h += '<div class="prog" style="margin-bottom:10px"><i style="width:' + (p.done / p.total * 100) + '%"></i></div><div class="egrid">';
@@ -82,6 +92,36 @@ export function renderEncyclopedia(G, PS) {
     h += '<button class="ecell' + (known ? '' : ' unk') + '" data-act="eentry" data-a="' + id + '"><img src="' + iconURL(id) + '">' + (known ? esc(it.name) : '???') + '</button>';
   });
   return h + '</div>';
+}
+
+// 18-column periodic table. Lit = isolated by the player; dim = obtainable now; dark = a later phase.
+function periodicTableHTML(G, PS) {
+  const cells = {};
+  for (const sym in ELEMENTS) { const e = ELEMENTS[sym]; cells[e.p + ',' + e.g] = e; }
+  const sel = PS.book && PS.book.el ? ELEMENTS[PS.book.el] : null;
+  let h = '<div class="muted" style="margin-bottom:6px">Isolate an element (make or find the pure element) to light it up. <b class="gold">' + elementsFound(G) + '/118</b> found. Tap an element for details.</div>';
+  if (sel) {
+    const id = ITEM_OF_ELEMENT[sel.sym], later = LATER_PHASE[sel.sym];
+    h += '<div class="card ptinfo"><b style="color:' + sel.color + '">' + sel.sym + '</b> <b>' + esc(sel.name) + '</b> <span class="muted">· Z = ' + sel.n + ' · ' + (sel.syn ? '[' + sel.mass + ']' : sel.mass) + ' u · ' + ({ s: 'solid', l: 'liquid', g: 'gas' })[sel.st] + ' at 20 °C' + (sel.syn ? ' · radioactive only' : '') + '</span><div>' +
+      (id ? (G.st.discovered[id] ? '<a href="#" data-act="eentry" data-a="' + id + '">Open the ' + esc(ITEMS[id].name) + ' entry ▶</a>' : 'Obtainable now — see the hint in its <a href="#" data-act="eentry" data-a="' + id + '">entry</a>.') : esc(PHASE_NAME[later] || 'Coming later.')) + '</div></div>';
+  }
+  h += '<div class="ptable">';
+  for (let p = 1; p <= 10; p++) {
+    if (p === 8) { h += '<div class="ptgap"></div>'; continue; }
+    for (let g = 1; g <= 18; g++) {
+      const e = cells[p + ',' + g];
+      if (!e) {
+        // La/Ac placeholders point to the f-block rows
+        h += (p === 6 || p === 7) && g === 3 && !e ? '<div class="pt fmark">' + (p === 6 ? '57–71' : '89–103') + '</div>' : '<div class="pt empty"></div>';
+        continue;
+      }
+      const id = ITEM_OF_ELEMENT[e.sym], found = id && G.st.discovered[id];
+      const cls = found ? 'found' : id ? 'avail' : 'later';
+      h += '<button class="pt ' + cls + (sel && sel.sym === e.sym ? ' sel' : '') + '" data-act="ptel" data-a="' + e.sym + '"' + (found ? ' style="background:' + e.color + '"' : '') + '><i>' + e.n + '</i>' + e.sym + '</button>';
+    }
+  }
+  h += '</div><div class="ptlegend muted"><span class="pt found" style="background:#ffd84a"></span> isolated <span class="pt avail"></span> obtainable now <span class="pt later"></span> later phase</div>';
+  return h;
 }
 
 function chipLink(G, id, n) {
@@ -172,6 +212,7 @@ export function afterBook(G, PS) {
 }
 
 export function bookAct(G, a, x, y, PS) {
+  if (a === 'ptel') { PS.book = PS.book || {}; PS.book.el = PS.book.el === x ? null : x; return true; }
   if (a === 'eentry') { PS.book = PS.book || {}; PS.book.entry = x; document.getElementById('pBody').scrollTop = 0; return true; }
   if (a === 'eback') { PS.book.entry = null; return true; }
   return false;

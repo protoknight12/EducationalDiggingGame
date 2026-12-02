@@ -12,6 +12,7 @@ Short, linked notes about how the game is built. Read the note for the part you'
 | [controls.md](controls.md) | Keyboard/mouse/pointer-lock and the touch layout |
 | [ui.md](ui.md) | HUD, viewmodel, feed/toasts, panels (Market, Factory, Lab, Book…) |
 | [build-test.md](build-test.md) | Build, deploy (GitHub Pages `docs/`), tests |
+| [elements-plan.md](elements-plan.md) | **Periodic table update** plan: phases, forms, new machines, all 118 elements with real production routes |
 | [decisions.md](decisions.md) | Design decisions + the owner's stated preferences (read before redesigning anything) |
 
 Also: [../DESIGN.md](../DESIGN.md) (player-facing design doc), [../README.md](../README.md).

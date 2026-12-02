@@ -70,7 +70,7 @@ export function openPanel(name, arg) {
   if (name === 'book') {
     const entry = (arg && arg.entry && ITEMS[arg.entry]) ? arg.entry : null;
     PS.book = { entry: entry };
-    PS.tab = (entry && ITEMS[entry].cat) || (arg && arg.cat) || 'rock';
+    PS.tab = (entry && ITEMS[entry].cat) || (arg && arg.cat) || 'ptable';
     PS.lastTab = PS.tab;
   }
   $('panel').classList.remove('hidden'); $('panelBack').classList.remove('hidden');

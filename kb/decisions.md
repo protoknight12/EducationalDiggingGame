@@ -12,6 +12,7 @@ Back to [INDEX](INDEX.md). Read this before redesigning anything. Owner: Boyan (
 - **Replace** the 2D version (not alongside). Port **all** existing content.
 - Drill held **like Minecraft** (bottom-right, angled). **All menus inside one Inventory screen like Minecraft** (E).
 - Keep this `kb/` of linked notes so sessions don't re-read files.
+- Dec 2026: **all 118 elements** coming in phases with real production routes, several item forms per element where needed, hybrid big machines (accelerator/reactor/fusion), radiation as a hazard → [elements-plan](elements-plan.md).
 - Dec 2026: overworld **bigger** + a **Minecraft-style world border** instead of seeing out of holes at the map edge. Minecraft and GregTech are OK as *style inspiration* for textures (no copied assets). Liquids in icons must look like liquids.
 - Block **textures must stay connected** across neighbouring blocks (no visible tile grid) — see [rendering](rendering.md).
 

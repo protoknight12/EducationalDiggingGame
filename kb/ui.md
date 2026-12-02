@@ -10,3 +10,7 @@ One panel titled **Inventory**, opened with E / the Inventory button (and from b
 
 ## Encyclopedia (encyclopedia.js)
 Discovery-unlocked entries: formula, composition bar (from `elements.js`), structure diagram (`diagrams.js`), Mohs bar with your drill marked, uses, trivia, **where to find it** (vein names with partner minerals, depth range, host rocks, "about 1 in N blocks" for visited worlds), how it's made, what it's used for, Wikipedia link.
+
+
+## Encyclopedia → Periodic Table
+First book tab (`ptable`, default when opening the book). 18-column grid from `ELEMENTS[*].p/g`; cell states: **found** (element item discovered, filled with the Jmol colour), **avail** (item exists, not yet discovered), **later** (phase 2/3, `LATER_PHASE`). Tapping a cell (`ptel`) shows an info card (Z, mass, state) with a link to the item entry or the phase it arrives in. Counter `elementsFound()` also feeds quests via `questHelpers.elements()`.

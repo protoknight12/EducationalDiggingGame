@@ -4,6 +4,8 @@
 // Inputs: [id, count] or [id, count, altId] (alt = crushed ore accepted instead).
 // '#fuel' = any fuel item (coal or charcoal).
 
+import { P1_MACHINES, P1_RECIPES, P1_CRUSHABLE } from './phase1.js';
+
 export const FUELS = ['coal', 'charcoal'];
 
 export const MACHINES = [
@@ -152,6 +154,17 @@ export const RECIPES = [
   { id: 'syndiamond', m: 'hpht', in: [['graphite', 4]], out: [['syndiamond', 1]], t: 12,
     eq: 'C (graphite) → C (diamond)', note: '~5 GPa and ~1500 °C with a molten metal catalyst.' }
 ];
+
+// periodic-table update, phase 1
+P1_MACHINES.forEach(function (m) {
+  // keep the Launch Pad last in the build list
+  const lp = MACHINES.findIndex(function (x) { return x.id === 'launchpad'; });
+  MACHINES.splice(lp < 0 ? MACHINES.length : lp, 0, m);
+});
+P1_CRUSHABLE.forEach(function (id) {
+  RECIPES.push({ id: 'crush_' + id, m: 'crusher', in: [[id, 1]], out: [['crushed_' + id, 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' });
+});
+P1_RECIPES.forEach(function (r) { RECIPES.push(r); });
 
 export const RECIPE_BY_ID = {};
 RECIPES.forEach(function (r) { RECIPE_BY_ID[r.id] = r; });

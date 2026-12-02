@@ -17,6 +17,8 @@ export const CATS = [
   { id: 'note', name: 'Field Notes' }
 ];
 
+import { P1_MINERALS, P1_ELEMENTS, P1_FORMS, FORM_ICON, FORM_ABOUT, P1_CRUSHABLE, ELEMENT_OF } from './phase1.js';
+
 const W = 'https://en.wikipedia.org/wiki/';
 
 const LIST = [
@@ -654,8 +656,12 @@ const LIST = [
     wiki: 'Helium-3' }
 ];
 
+// Periodic-table update, phase 1: new minerals + element items (src/data/phase1.js)
+P1_MINERALS.concat(P1_ELEMENTS).forEach(function (it) { LIST.push(it); });
+LIST.forEach(function (it) { if (ELEMENT_OF[it.id]) it.el = ELEMENT_OF[it.id]; });
+
 // Crushed ores (GregTech-style ore doubling). Generated, hidden from the encyclopedia.
-const CRUSHABLE = ['malachite', 'azurite', 'cassiterite', 'hematite', 'magnetite', 'galena', 'sphalerite', 'chalcopyrite', 'stibnite', 'cinnabar', 'bauxite', 'wolframite', 'spodumene', 'ilmenite', 'kamacite'];
+const CRUSHABLE = ['malachite', 'azurite', 'cassiterite', 'hematite', 'magnetite', 'galena', 'sphalerite', 'chalcopyrite', 'stibnite', 'cinnabar', 'bauxite', 'wolframite', 'spodumene', 'ilmenite', 'kamacite'].concat(P1_CRUSHABLE);
 
 export const ITEMS = {};
 LIST.forEach(function (it) {
@@ -672,6 +678,17 @@ CRUSHABLE.forEach(function (id) {
   };
 });
 export const CRUSHABLE_IDS = CRUSHABLE;
+// Material forms (GregTech-style): dust / plate / gear of a base metal, coloured like it.
+P1_FORMS.forEach(function (f) {
+  const base = ITEMS[f[0]], id = f[1] + '_' + f[0];
+  ITEMS[id] = {
+    id: id, name: f[2], cat: 'form', form: f[1], parent: f[0], formula: base.formula, icon: FORM_ICON[f[1]], pal: base.pal,
+    value: Math.round(base.value * 1.3) + 1, struct: 'none', about: FORM_ABOUT[f[1]]
+  };
+});
 
 export function item(id) { return ITEMS[id]; }
-export const ENCYCLOPEDIA_IDS = LIST.filter(function (i) { return i.cat !== 'crushed' && !i.noDiscover; }).map(function (i) { return i.id; });
+export const ENCYCLOPEDIA_IDS = LIST.filter(function (i) { return i.cat !== 'crushed' && i.cat !== 'form' && !i.noDiscover; }).map(function (i) { return i.id; });
+// element symbol → item id (for the periodic table)
+export const ITEM_OF_ELEMENT = {};
+LIST.forEach(function (i) { if (i.el && !ITEM_OF_ELEMENT[i.el]) ITEM_OF_ELEMENT[i.el] = i.id; });

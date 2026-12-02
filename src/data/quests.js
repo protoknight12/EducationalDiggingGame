@@ -16,9 +16,13 @@ export const QUESTS = [
   { id: 'q_steel', title: 'Make 8 Steel', hint: 'Iron + carbon (coal or charcoal) in the Blast Furnace.', reward: 80, check: function (g) { return g.made('steel') >= 8; } },
   { id: 'q_motor', title: 'Build the Assembler, make 2 Motors', hint: 'Copper → wire, then wire + iron → motor.', reward: 80, check: function (g) { return g.made('motor') >= 2; } },
   { id: 'q_brass', title: 'Make 3 Brass', hint: 'Brown Sphalerite (zinc) shares limestone blobs with galena. Smelt zinc, then 2 Copper + 1 Zinc in the Alloy Smelter.', reward: 90, check: function (g) { return g.made('brass') >= 3; } },
+  { id: 'q_press', title: 'Build the Press, roll 4 Steel Plates', hint: 'Press (Factory → Build) turns ingots into plates and plates into gears — the parts bigger machines need.', reward: 120, check: function (g) { return g.made('plate_steel') >= 4; } },
   { id: 'q_drill3', title: 'Research the Steel Drill', hint: 'Mohs 7: granite, basalt and pyrite open up below ~360 m.', reward: 120, check: function (g) { return g.skill('d_steel'); } },
   { id: 'q_electro', title: 'Build Water Pump + Electrolyzer', hint: 'Split water into hydrogen and oxygen.', reward: 150, check: function (g) { return g.built('electrolyzer') && g.built('pump'); } },
+  { id: 'q_mg', title: 'Make Magnesium from brine', hint: 'Evaporation Pond: Halite + Water → Bittern. Electrolyse the bittern (Dow process) → Magnesium + Chlorine.', reward: 160, check: function (g) { return g.made('magnesium') >= 1; } },
   { id: 'q_chem', title: 'Build the Chemical Reactor', hint: 'Needs lead, glass and steel.', reward: 150, check: function (g) { return g.built('chem'); } },
+  { id: 'q_air', title: 'Build the Air Separator, bottle Argon', hint: 'Needs steel plates, steel gears, copper plates and motors. It distils liquid air: N₂, O₂, Ar — and traces of Ne, Kr, Xe.', reward: 200, check: function (g) { return g.made('argon') >= 1; } },
+  { id: 'q_alumino', title: 'Thermite! Make Chromium or Manganese', hint: 'Crush Aluminium into powder, then Chromite or Pyrolusite + Al powder in the Blast Furnace (aluminothermic reduction).', reward: 220, check: function (g) { return g.made('chromium') >= 1 || g.made('manganese') >= 1; } },
   { id: 'q_al', title: 'Make 4 Aluminium', hint: 'Bauxite + NaOH → Alumina (reactor), Alumina + Graphite → Aluminium (electrolyzer).', reward: 200, check: function (g) { return g.made('aluminium') >= 4; } },
   { id: 'q_wc', title: 'Make Tungsten Carbide', hint: 'Wolframite + NaOH → WO₃ → + H₂ → W → + graphite → WC.', reward: 250, check: function (g) { return g.made('wc') >= 1; } },
   { id: 'q_drill4', title: 'Research the Tungsten Carbide Drill', hint: 'Mohs 9: emeralds and rubies!', reward: 300, check: function (g) { return g.skill('d_tc'); } },
@@ -28,5 +32,7 @@ export const QUESTS = [
   { id: 'q_ti', title: 'Make Titanium', hint: 'Ilmenite + Cl₂ + C → TiCl₄, then TiCl₄ + 4 Na → Ti.', reward: 500, check: function (g) { return g.made('titanium') >= 1; } },
   { id: 'q_asteroid', title: 'Land on the asteroid', hint: 'Rocket Mk II needs titanium.', reward: 600, check: function (g) { return g.visited('asteroid'); } },
   { id: 'q_diamond', title: 'Dig a natural Diamond', hint: 'HPHT-press graphite into diamond for a Diamond Drill, then explore the kimberlite pipes.', reward: 1000, check: function (g) { return g.stat('dug_diamond') >= 1; } },
+  { id: 'q_el30', title: 'Isolate 30 elements', hint: 'Encyclopedia → Periodic Table shows what you have. Air, brine, aluminothermy and the Kroll process unlock most of them.', reward: 1200, check: function (g) { return g.elements() >= 30; } },
+  { id: 'q_el47', title: 'Isolate all 47 Phase 1 elements', hint: 'Every element obtainable right now — including xenon (air), iodine (bittern) and silver (Parkes process or five-element veins).', reward: 2500, check: function (g) { return g.elements() >= 47; } },
   { id: 'q_ency', title: 'Complete the Encyclopedia', hint: 'Discover every entry.', reward: 2000, check: function (g) { return g.encyDone(); } }
 ];

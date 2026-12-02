@@ -4,6 +4,8 @@
 // Where it differs from the mineral's real Mohs value there's a reason (e.g. placer cassiterite sits in loose sand).
 // See kb/worldgen.md for how veins are generated.
 
+import { P1_ORES, P1_VEINS, P1_SCATTER } from './phase1.js';
+
 export const T = { AIR: 0, SOIL: 1, CLAY: 2, SAND: 3, LIME: 4, SANDST: 5, GRANITE: 6, BASALT: 7, KIMB: 8, PERID: 9, MAGMA: 10, REGO: 11, ANORTH: 12, CHOND: 13, CORE: 14, PAD: 15 };
 
 // host rocks
@@ -70,6 +72,7 @@ OR('ilmenite', 5, 'blob');
 OR('he3', 1.5, 'gas');
 OR('kamacite', 4, 'blob');
 
+P1_ORES.forEach(function (o) { OR(o[0], o[1], o[2]); });
 const SED = [T.LIME, T.SANDST];
 const SHALLOW = [T.SOIL, T.CLAY, T.LIME, T.SANDST];
 
@@ -150,6 +153,14 @@ export const WORLDS = {
     scatter: [{ o: 'platinum', y: [8, 86], hosts: [T.CHOND], n: 600 }]
   }
 };
+
+// Periodic-table update, phase 1: new Earth veins (real associations, see src/data/phase1.js)
+const HOSTSETS = {
+  SED: SED, SHALLOW: SHALLOW, LIME: [T.LIME], SAND: [T.SAND], GRANITE: [T.GRANITE], BASALT: [T.BASALT],
+  GRANITE_BASALT: [T.GRANITE, T.BASALT], LIME_GRANITE: [T.LIME, T.SANDST, T.GRANITE], BASALT_KIMB: [T.BASALT, T.KIMB]
+};
+P1_VEINS.forEach(function (v) { WORLDS.earth.veins.push(Object.assign({}, v, { hosts: HOSTSETS[v.hosts] })); });
+P1_SCATTER.forEach(function (sc) { WORLDS.earth.scatter.push(Object.assign({}, sc, { hosts: HOSTSETS[sc.hosts] })); });
 
 export const TRAVEL = {
   earth: { fuel: [], need: null },

@@ -112,7 +112,53 @@ export const TPL = {
     '................', '................', '..oooooooooooo..', '..ohhhhhhhhhmo..',
     '..ohlllllllmmo..', '..ohlkkkkklmmo..', '..ohlllllllmmo..', '..ohlkkkklllmo..',
     '..ohlllllllmmo..', '..ohlkkkkkllmo..', '..ohlllllllmmo..', '..ommmmmmmmmdo..',
-    '..oooooooooooo..', '................', '................', '................']
+    '..oooooooooooo..', '................', '................', '................'],
+  // ── GregTech-style material forms (pixel-art MCP, Dec 2026) for the periodic-table update ──
+  smalldust: [
+    '................', '................', '................', '................',
+    '................', '................', '................', '................',
+    '................', '................', '....oooooo......', '...ohhhlldo.....',
+    '..ohhhlllmmo....', '.ohhhhllhmmmo...', '.ohhhldlmmmdo...', '..oooooooooo....'],
+  plate: [
+    '................', '..oooooooooooo..', '.ohhhhhhhhhhhdo.', '.ohwwhhhhhhhmdo.',
+    '.ohwllllllllmdo.', '.ohlllllhlmlmdo.', '.ohlllmlllllmdo.', '.ohlllllllllmdo.',
+    '.ohllhlllmllmdo.', '.ohlllllllllmdo.', '.ohllllmllllmdo.', '.ohlllllllllmdo.',
+    '.ohmmmmmmmmmmdo.', '.oddddddddddddo.', '..oooooooooooo..', '................'],
+  rod: [
+    '..............o.', '............ooho', '...........ohlmo', '..........ohlmdo',
+    '.........ohlmdo.', '........ohlmdo..', '.......ohlmdo...', '......ohlmdo....',
+    '.....ohlmdo.....', '....ohlmdo......', '...ohlmdo.......', '..ohlmdo........',
+    '..ohmdo.........', '..omdo..........', '...oo...........', '................'],
+  gear: [
+    '.......oo.......', '..ooo.ohho.ooo..', '.ohhhoohhoolllo.', '.ohhhhhhhllllmo.',
+    '.ohhhhmmmmllmmo.', '..ohhwhlllmmmo..', '.oohwhloolmdmoo.', 'ohhhmlo..omddddo',
+    'ohhhmlo..omddddo', '.oolmlloomdddoo.', '..ollmmmmddddo..', '.olllmddddddddo.',
+    '.ollmmmdddddddo.', '.olmmooddoodddo.', '..ooo.oddo.ooo..', '.......oo.......'],
+  foil: [
+    '................', '................', '..oooooooooooo..', '.ohhhhhhhhhhhho.',
+    '.ohlllhllllhllo.', '.ohllhllllhlllo.', '.ohlhllllhllllo.', '.ohhllllhllllho.',
+    '.ohllllhlllloo..', '.ohlllhllllwdo..', '.ohllhllllhho...', '.ohlhllllohho...',
+    '.ommmmmmmdoo....', '..oooooooo......', '................', '................'],
+  lump: [
+    '................', '................', '................', '.......o........',
+    '.....oohooo.....', '...oohhhhllo....', '..ohhhhllwlloo..', '.ohhhwwlllllmmo.',
+    '.ohllwllllmmmmo.', '.olllllllmmmmmdo', '.olllllmmmmmmddo', '.olllmmmmmmdddo.',
+    '..ommmmmmddddo..', '...oommdddddo...', '.....ooooooo....', '................'],
+  pellet: [
+    '................', '................', '................', '.....ooooo......',
+    '....owhhhmo.....', '....ollllmo.....', '....ollllmo.....', '....oddddmo.....',
+    '..oooooooo......', '.owhhhmooooo....', '.ollllmwhhhmo...', '.ollllmllllmo...',
+    '.oddddmllllmo...', '..oooooddddmo...', '.......ooooo....', '................'],
+  sample: [
+    '.......oo.......', '......owgo......', '......oggo......', '......oggo......',
+    '.....oggGGo.....', '....ogwgGGGo....', '....ogwgGGGo....', '....ogggGGGo....',
+    '....ogggGGGo....', '....oghhhhGo....', '....oglwmmGo....', '....ogllmmGo....',
+    '....ogllmmGo....', '....ogggGGGo....', '.....oooooo.....', '................'],
+  fcell: [
+    '.....oooooo.....', '....owssssSo....', '....owssssSo....', '...oggggggggo...',
+    '...ohhwwllmdo...', '...ohhwlllmdo...', '...ohhwlllmdo...', '...ohhwlllmdo...',
+    '...ohhwlllmdo...', '...ohhwlllmdo...', '...ohhwlllmdo...', '...ohhwlllmdo...',
+    '...ohhllllmdo...', '...owsssssSSo...', '...owsssssSSo...', '....oooooooo....']
 };
 
 const FIXED = {
@@ -152,6 +198,17 @@ export function iconCanvas(id) {
     px(ctx, 12, 7, '#ffffff'); px(ctx, 11, 8, '#ffffff'); px(ctx, 13, 8, '#ffffff'); px(ctx, 12, 9, '#ffffff');
   }
   cache[id] = c;
+  return c;
+}
+
+// Draw any template with any palette (used for material forms: same template, element colours).
+const tcache = {};
+export function templateIcon(tplName, pal) {
+  const key = tplName + '|' + pal.join(',');
+  if (tcache[key]) return tcache[key];
+  const c = canvas(16, 16);
+  drawTemplate(c.getContext('2d'), TPL[tplName] || TPL.chunk, palMap(pal, Object.assign({}, FIXED)), 0, 0, false);
+  tcache[key] = c;
   return c;
 }
 

@@ -1,5 +1,5 @@
 // Game state, inventory helpers, derived stats and save/load.
-import { ITEMS, ENCYCLOPEDIA_IDS } from '../data/items.js';
+import { ITEMS, ENCYCLOPEDIA_IDS, ITEM_OF_ELEMENT } from '../data/items.js';
 import { SKILLS, SKILL_BY_ID } from '../data/skills.js';
 import { MACHINES } from '../data/recipes.js';
 import { QUESTS } from '../data/quests.js';
@@ -92,7 +92,8 @@ export function questHelpers(st) {
     skill: function (id) { return !!st.skills[id]; },
     visited: function (w) { return !!st.visited[w]; },
     stat: function (k) { return st.stats[k] || 0; },
-    encyDone: function () { return encyProgress(st).done >= encyProgress(st).total; }
+    encyDone: function () { return encyProgress(st).done >= encyProgress(st).total; },
+    elements: function () { let n = 0; for (const sym in ITEM_OF_ELEMENT) if (st.discovered[ITEM_OF_ELEMENT[sym]]) n++; return n; }
   };
 }
 export function currentQuest(st) { return QUESTS[st.questIdx] || null; }

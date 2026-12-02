@@ -222,3 +222,20 @@ textarea { width: 100%; height: 90px; background: #12102a; color: #b8f0ff; borde
 #clickPlay > div { pointer-events: auto; cursor: pointer; background: rgba(28,22,56,0.95); border: 2px solid #0a0816; box-shadow: inset 0 0 0 1px #ffd84a; padding: 10px 16px; text-align: center; }
 #clickPlay b { display: block; color: #ffd84a; font-size: 18px; }
 #clickPlay span { display: block; font-size: 12px; color: #b8b0e8; margin-top: 3px; }
+
+/* periodic table (Encyclopedia → Periodic Table) */
+.ptable { display: grid; grid-template-columns: repeat(18, 1fr); gap: 2px; }
+.ptable .pt { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid #0a0816; background: #2a2450; color: #e8e4ff; font: inherit; font-size: clamp(8px, 1.6vw, 15px); line-height: 1; position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ptable .pt i { position: absolute; top: 1px; left: 2px; font-style: normal; font-size: 0.55em; opacity: .7; }
+.ptable .pt.found { color: #10101c; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+.ptable .pt.avail { background: #3c3470; color: #c8c0f0; box-shadow: inset 0 0 0 1px #6a5cb0; }
+.ptable .pt.later { background: #161226; color: #5a5480; }
+.ptable .pt.sel { outline: 2px solid #ffd84a; z-index: 1; }
+.ptable .pt.empty { background: none; border: none; cursor: default; }
+.ptable .pt.fmark { background: none; border: 1px dashed #4a4280; color: #6a62a0; font-size: 0.55em; cursor: default; }
+.ptable .ptgap { grid-column: 1 / -1; height: 6px; }
+.ptlegend { margin-top: 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+.ptlegend .pt { display: inline-block; width: 14px; height: 14px; border: 1px solid #0a0816; }
+.ptlegend .pt.avail { background: #3c3470; } .ptlegend .pt.later { background: #161226; }
+.ptinfo { margin-bottom: 8px; }
+.ptinfo a { color: #ffd84a; }
