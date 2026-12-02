@@ -2,7 +2,7 @@
 import { canvas, rect, px, shade } from './pixel.js';
 import { hash2 } from '../util.js';
 import { textCanvas } from './font.js';
-import { spriteCanvas } from './sprites.js';
+import { spriteCanvas, hasMachineSprite } from './sprites.js';
 
 function disc(ctx, cx, cy, r, col) {
   ctx.fillStyle = col;
@@ -315,6 +315,8 @@ const MI = {};
 export function machineIcon(id) {
   if (MI[id]) return MI[id];
   const c = canvas(24, 24), ctx = c.getContext('2d');
+  // hand-drawn versions (sprites.js) win; the procedural drawings below are the fallback
+  if (hasMachineSprite(id)) { ctx.drawImage(spriteCanvas('machine_' + id), 0, 0); MI[id] = c; return c; }
   switch (id) {
     case 'furnace':
       outlineBox(ctx, 2, 4, 20, 19, '#8a8a96', OL);

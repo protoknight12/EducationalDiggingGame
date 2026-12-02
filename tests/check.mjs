@@ -130,5 +130,25 @@ for (const id of ['earth', 'moon', 'asteroid']) {
   const w2 = new World(id, 4242, w.packDug());
   check(w2.hostAt(5, 3, 30) === T.AIR && w2.hostAt(6, 3, 30) === T.AIR && w2.hostAt(7, 3, 30) === w.hostAt(7, 3, 30), id + ': dug round-trip');
 }
+// world border: the outer ring can't be dug and is never air below the surface (no see-through edges)
+{
+  const w = new World('earth', 4242, null);
+  check(w.dig(0, 5, 40) === null && w.dig(w.w - 1, 5, 40) === null, 'border ring undiggable');
+  let holes = 0;
+  for (let y = 1; y < w.h; y++) for (let i = 0; i < w.w; i++) {
+    [[i, 0], [i, w.d - 1], [0, i], [w.w - 1, i]].forEach(p => { if (p[0] < w.w && p[1] < w.d && w.hostAt(p[0], y, p[1]) === T.AIR) holes++; });
+  }
+  check(holes === 0, 'border ring has ' + holes + ' air cells');
+  // v2 → v3 save migration: Earth grew 64→96, old tunnels shift by 16 blocks
+  const { deserialize, newState } = await import('../src/game/state.js');
+  const { remapDug } = await import('../src/game/voxel.js');
+  const old = new Uint8Array(64 * 64 * 260); old[(3 * 64 + 30) * 64 + 5] = 1;
+  const enc = []; let c = 0, r = 0; for (let k = 0; k < old.length; k++) { if (old[k] === c) r++; else { enc.push(r.toString(36)); c = old[k]; r = 1; } } enc.push(r.toString(36));
+  const st0 = newState(); st0.v = 2; st0.dug = { earth: enc.join(',') }; st0.player = { world: 'earth', x: 10, y: 0, z: 11 };
+  const st1 = deserialize(JSON.stringify(st0));
+  const w3 = new World('earth', 4242, st1.dug.earth);
+  check(st1.v === 3 && w3.hostAt(21, 3, 46) === T.AIR && st1.player.x === 26 && st1.player.z === 27, 'v2 save migrates to the bigger Earth');
+  check(typeof remapDug === 'function', 'remapDug exported');
+}
 console.log(fails ? fails + ' FAILURES (after worldgen)' : 'WORLDGEN OK');
 process.exit(fails ? 1 : 0);

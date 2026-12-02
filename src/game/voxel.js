@@ -5,6 +5,27 @@ import { rng, noise2, noise3, hash3 } from '../util.js';
 
 function strHash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
 
+// Re-encode a dug bitmap saved for an older, smaller map into a bigger one whose old area sits
+// `off` blocks in from the new edges (used when Earth grew from 64×64 to 96×96).
+export function remapDug(str, oldW, oldD, h, newW, newD, off) {
+  if (!str || typeof str !== 'string') return str;
+  const dug = new Uint8Array(newW * newD * h);
+  const parts = str.split(',');
+  let i = 0, cur = 0;
+  for (let p = 0; p < parts.length; p++) {
+    const run = parseInt(parts[p], 36) || 0;
+    if (cur) for (let k = i; k < i + run && k < oldW * oldD * h; k++) {
+      const x = k % oldW, z = ((k / oldW) | 0) % oldD, y = (k / (oldW * oldD)) | 0;
+      dug[(y * newD + z + off) * newW + x + off] = 1;
+    }
+    i += run; cur = cur ? 0 : 1;
+  }
+  const out = []; let c = 0, r = 0;
+  for (let k = 0; k < dug.length; k++) { if (dug[k] === c) r++; else { out.push(r.toString(36)); c = dug[k]; r = 1; } }
+  out.push(r.toString(36));
+  return out.join(',');
+}
+
 export class World {
   constructor(id, seed, dugStr) {
     const def = WORLDS[id];
@@ -36,11 +57,12 @@ export class World {
   hardness(x, y, z) {
     const h = this.hostAt(x, y, z);
     if (h === T.AIR) return 0;
+    if (this.isBorder(x, z)) return 99;
     const o = this.oreAt(x, y, z);
     return o ? Math.max(ORES[o].digMohs, HOSTS[h].digMohs >= 99 ? 99 : 0) : HOSTS[h].digMohs;
   }
   dig(x, y, z) {
-    if (!this.inb(x, y, z)) return null;
+    if (!this.inb(x, y, z) || this.isBorder(x, z)) return null;
     const i = this.idx(x, y, z);
     if (this.host[i] === T.AIR) return null;
     const res = { host: this.host[i], ore: this.ore[i] };
@@ -76,7 +98,11 @@ export class World {
     let i = 0, cur = 0;
     for (let p = 0; p < parts.length; p++) {
       const run = parseInt(parts[p], 36) || 0;
-      if (cur) for (let k = i; k < i + run && k < this.dug.length; k++) { this.dug[k] = 1; this.host[k] = T.AIR; this.ore[k] = 0; }
+      if (cur) for (let k = i; k < i + run && k < this.dug.length; k++) {
+        const x = k % this.w, z = ((k / this.w) | 0) % this.d;
+        if (this.isBorder(x, z)) continue;
+        this.dug[k] = 1; this.host[k] = T.AIR; this.ore[k] = 0;
+      }
       i += run; cur = cur ? 0 : 1;
     }
   }
@@ -255,7 +281,23 @@ export class World {
       const i = this.idx(x, 0, z);
       host[i] = T.PAD; this.ore[i] = 0;
     }
+    // world border (Minecraft-style): the outermost ring of columns can't be dug, so a hole at the edge
+    // always shows a rock wall instead of looking out into nothing. Re-fill any cave that cut into it.
+    for (let y = 1; y < Hh; y++) for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
+      if (!this.isBorder(x, z)) continue;
+      const i = this.idx(x, y, z);
+      if (host[i] !== T.AIR && !HOSTS[host[i]].liquid) continue;
+      const ix = Math.min(W - 2, Math.max(1, x)), iz = Math.min(D - 2, Math.max(1, z));
+      let fill = T.AIR;
+      for (let k = 0; k < 6 && fill === T.AIR; k++) {
+        const yy = Math.min(Hh - 1, y + k);
+        const hh = host[this.idx(ix, yy, iz)];
+        if (hh !== T.AIR && !HOSTS[hh].liquid) fill = hh;
+      }
+      host[i] = fill === T.AIR ? T.CORE : fill; this.ore[i] = 0;
+    }
   }
+  isBorder(x, z) { return x === 0 || z === 0 || x === this.w - 1 || z === this.d - 1; }
   force(R, key, x, y, z, hosts) {
     const oid = O[key.toUpperCase()], self = this;
     const ok = {}; hosts.forEach(function (h) { ok[h] = true; });

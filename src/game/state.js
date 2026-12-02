@@ -3,13 +3,15 @@ import { ITEMS, ENCYCLOPEDIA_IDS } from '../data/items.js';
 import { SKILLS, SKILL_BY_ID } from '../data/skills.js';
 import { MACHINES } from '../data/recipes.js';
 import { QUESTS } from '../data/quests.js';
+import { WORLDS } from '../data/worlds.js';
+import { remapDug } from './voxel.js';
 
 export const SAVE_KEY = 'orebit_save_v2';
 const OLD_KEY = 'orebit_save_v1';
 
 export function newState() {
   return {
-    v: 2,
+    v: 3,
     seed: (Math.random() * 1e9) | 0,
     coins: 40,
     world: 'earth',
@@ -110,15 +112,26 @@ export function serialize(st) {
 
 export function deserialize(json) {
   const data = JSON.parse(json);
-  if (!data || (data.v !== 1 && data.v !== 2)) throw new Error('bad save');
+  if (!data || (data.v !== 1 && data.v !== 2 && data.v !== 3)) throw new Error('bad save');
   const st = newState();
   for (const k in data) st[k] = data[k];
   if (data.v === 1) {
     // 2D save → 3D: keep progress (coins, storage, machines, skills, encyclopedia, goals), start the worlds fresh
-    st.v = 2; st.dug = {}; st.player = null;
+    st.v = 3; st.dug = {}; st.player = null;
     for (const id in st.cargo) st.storage[id] = (st.storage[id] || 0) + st.cargo[id];
     st.cargo = {};
     st.migrated = true;
+  }
+  if (st.v === 2) {
+    // v2 → v3: worlds that grew (Earth 64×64 → 96×96) keep their tunnels and the player's spot,
+    // shifted by the margin that was added around the old map
+    for (const id in WORLDS) {
+      const g = WORLDS[id].grew;
+      if (!g) continue;
+      if (st.dug[id]) st.dug[id] = remapDug(st.dug[id], g.from[0], g.from[1], WORLDS[id].h, WORLDS[id].w, WORLDS[id].d, g.by);
+      if (st.player && st.player.world === id) { st.player.x += g.by; st.player.z += g.by; }
+    }
+    st.v = 3;
   }
   st.settings = Object.assign(newState().settings, data.settings || {});
   st.stats = Object.assign(newState().stats, data.stats || {});

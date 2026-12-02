@@ -29,7 +29,9 @@ No real lights. At the surface: sky-coloured fog far away. Underground (depth > 
 
 ## Sprites & finishing pass
 - `src/gfx/sprites.js`: hand-drawn sprites authored in the **pixel-art MCP editor** (palette `orebit`), stored as text rows + colour map and drawn with `drawTemplate` — still no image files. Currently **Bit** (32×32 portrait, `robotPortrait`) and the **Research Lab** building. To edit: `draw_grid` the rows into the MCP, change, `read_grid` back.
-- The item icon `chunk` template (most ores) was redrawn the same way as a faceted rock.
+- Item icon templates redrawn the same way: `chunk` (faceted rock), `ingot`, `dust`, `flask`, `sheet`, `cell`, `motor`, `gauze`, `gas`. Liquids follow their vessel (meniscus line, no flat rectangles).
+- **Factory machine icons** (24×24, all 10) are hand-drawn sprites in `sprites.js` (`MACHINE_MAP` + `MACHINES`); `scenery.js machineIcon` uses them and keeps the old procedural drawings as fallback. Owner allows Minecraft/GregTech as *inspiration* (readable machine silhouettes, casings) — art stays original.
+- World border wall: `R.border` planes on the inner faces of the border ring, 16 px diagonal stripe texture (1 tile per block), opacity fades in within 8 blocks.
 - `scenery.js polish()`: shared finishing pass on procedural buildings, trees and machine icons — fills gaps in the dark outline, lights top/left edges and shades bottom/right ones (light from the top-left), darkens the bottom rows a little. Hand-drawn sprites skip it.
 
 ## Overlay canvas (`#ov`, hud.js `drawOverlay`)

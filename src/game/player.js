@@ -330,7 +330,10 @@ export function updatePlayer(G, dt) {
   P.eyeLerp *= Math.pow(0.0005, dt);
   // world bounds above the surface
   const wd = w.def;
-  P.x = clamp(P.x, -60, wd.w + 60); P.z = clamp(P.z, -60, wd.d + 60);
+  // world border: you can't leave the map (the striped wall in render3d fades in as you get close)
+  const BR = 1.3;
+  if (P.x < BR) { P.x = BR; P.vx = Math.max(0, P.vx); } if (P.x > wd.w - BR) { P.x = wd.w - BR; P.vx = Math.min(0, P.vx); }
+  if (P.z < BR) { P.z = BR; P.vz = Math.max(0, P.vz); } if (P.z > wd.d - BR) { P.z = wd.d - BR; P.vz = Math.min(0, P.vz); }
   if (P.y > 40) { P.y = 40; P.vy = Math.min(0, P.vy); }
   if (P.y < -w.h - 2) spawnPlayer(G, true);
   const hsp = Math.sqrt(P.vx * P.vx + P.vz * P.vz);
@@ -347,7 +350,8 @@ export function updatePlayer(G, dt) {
       if (hd && hd.item && !w.oreAt(t.x, t.y, t.z)) G.discover(hd.item);
       if (P.bonkT <= 0) {
         P.bonkT = 0.9; sfx.bonk(); G.ui.shake(1.5);
-        G.ui.feed(hard >= 99 ? (hd.label ? hd.label.toUpperCase() + ': UNBREAKABLE' : 'UNBREAKABLE') : 'TOO HARD! MOHS ' + hard + ' > ' + s.drillPower, '#ff8a7a');
+        if (w.isBorder(t.x, t.z)) G.ui.feed('WORLD BORDER', '#7ab8ff');
+        else G.ui.feed(hard >= 99 ? (hd.label ? hd.label.toUpperCase() + ': UNBREAKABLE' : 'UNBREAKABLE') : 'TOO HARD! MOHS ' + hard + ' > ' + s.drillPower, '#ff8a7a');
         if (hard < 99) G.ui.hint('Your drill cuts up to Mohs ' + s.drillPower + '. Upgrade it in the Research Lab.');
       }
     } else P.drill = { x: t.x, y: t.y, z: t.z, nx: t.nx, ny: t.ny, nz: t.nz, t: 0, dur: drillTime(G, hard), hard: hard, tick: 0 };

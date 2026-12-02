@@ -30,7 +30,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
     page.screenshot(path=f'{OUT}/02_base.png')
     # look down and drill straight down a few blocks (step off the pad first)
-    ev(page, "() => { const P = window.__orebit.P; P.x = 14.5; P.z = 20.5; P.y = 0.001; P.pitch = -1.5; }")
+    ev(page, "() => { const P = window.__orebit.P; P.x = 30.5; P.z = 36.5; P.y = 0.001; P.pitch = -1.5; }")
     page.wait_for_timeout(300)
     page.keyboard.down('f'); page.wait_for_timeout(9000); page.keyboard.up('f')
     page.screenshot(path=f'{OUT}/03_shaft.png')
@@ -41,16 +41,16 @@ with sync_playwright() as p:
     page.screenshot(path=f'{OUT}/04_tunnel.png')
     print('tunnel:', ev(page, "() => { const G = window.__orebit; return {x: G.P.x.toFixed(2), z: G.P.z.toFixed(2), y: G.P.y.toFixed(2), cargo: G.st.cargo, disc: Object.keys(G.st.discovered).length}; }"))
     # teleport deep to see veins, enable scanner
-    ev(page, "() => { const G = window.__orebit; G.st.skills.v_geo = true; G.st.skills.v_laser = true; G.st.skills.v_lantern = true; G.afterChange(); const P = G.P; P.x = 30.5; P.z = 30.5; P.y = -60; const w = G.world; for (let y = 59; y < 63; y++) for (let z = 28; z < 34; z++) for (let x = 28; x < 34; x++) w.dig(x, y, z); P.y = -62.99; }")
+    ev(page, "() => { const G = window.__orebit; G.st.skills.v_geo = true; G.st.skills.v_laser = true; G.st.skills.v_lantern = true; G.afterChange(); const P = G.P; P.x = 46.5; P.z = 46.5; P.y = -60; const w = G.world; for (let y = 59; y < 63; y++) for (let z = 44; z < 50; z++) for (let x = 44; x < 50; x++) w.dig(x, y, z); P.y = -62.99; }")
     page.wait_for_timeout(1500)
     page.keyboard.press('q'); page.wait_for_timeout(800)
     page.screenshot(path=f'{OUT}/05_deep_scan.png')
     # fly back up
-    ev(page, "() => { const P = window.__orebit.P; P.x = 14.5; P.z = 20.5; P.y = -4; P.vy = 0; }")
+    ev(page, "() => { const P = window.__orebit.P; P.x = 30.5; P.z = 36.5; P.y = -4; P.vy = 0; }")
     page.keyboard.down('Space'); page.wait_for_timeout(2500); page.keyboard.up('Space')
     print('flew up to y', ev(page, "() => window.__orebit.P.y.toFixed(2)"))
     # walk into base to unload
-    ev(page, "() => { const P = window.__orebit.P; P.x = 12.5; P.z = 11.5; P.y = 0.5; }")
+    ev(page, "() => { const P = window.__orebit.P; P.x = 28.5; P.z = 27.5; P.y = 0.5; }")
     page.wait_for_timeout(1500)
     print('after unload:', ev(page, "() => ({cargo: window.__orebit.st.cargo, storage: window.__orebit.st.storage, unloads: window.__orebit.st.stats.unloads})"))
     page.screenshot(path=f'{OUT}/06_base_unload.png')
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     ev(page, "() => window.__orebit.save()")
     page.reload(); page.wait_for_timeout(2500)
     page.click('#tContinue'); page.wait_for_timeout(1200)
-    print('after reload:', ev(page, "() => { const G = window.__orebit; return {y: G.P.y.toFixed(2), x: G.P.x.toFixed(2), dug: G.st.stats.dug, airAtShaft: G.world.hostAt(14, 3, 20)}; }"))
+    print('after reload:', ev(page, "() => { const G = window.__orebit; return {y: G.P.y.toFixed(2), x: G.P.x.toFixed(2), dug: G.st.stats.dug, airAtShaft: G.world.hostAt(30, 3, 36)}; }"))
     page.screenshot(path=f'{OUT}/09_reloaded.png')
     # mobile
     m = b.new_page(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)

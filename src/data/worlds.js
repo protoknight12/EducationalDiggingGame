@@ -78,19 +78,23 @@ const SHALLOW = [T.SOIL, T.CLAY, T.LIME, T.SANDST];
 // count is per 64×64 map area; size is the radius in blocks; min = [item, weight] (1–3 minerals per vein).
 export const WORLDS = {
   earth: {
-    id: 'earth', name: 'Earth', w: 64, d: 64, h: 260, gravity: 1, sky: 'earth', metersPerTile: 5,
-    spawn: [9, 10], base: [3, 3, 32, 13],
+    // Dec 2026: grown from 64×64 to 96×96 by adding 16 blocks on every side (old saves are shifted by
+    // `grew.by`, see state.js migrate v2→v3). Base/trees below are already in the new coordinates.
+    id: 'earth', name: 'Earth', w: 96, d: 96, h: 260, gravity: 1, sky: 'earth', metersPerTile: 5,
+    grew: { from: [64, 64], by: 16 },
+    spawn: [25, 26], base: [19, 19, 48, 29],
     buildings: [
-      { id: 'pad', name: 'Repair Pad', x: 6, z: 9, s: 2 },
-      { id: 'market', name: 'Market', x: 10, z: 5 },
-      { id: 'factory', name: 'Factory', x: 16.5, z: 5 },
-      { id: 'lab', name: 'Research Lab', x: 23, z: 5 },
-      { id: 'rocket', name: 'Rocket Pad', x: 29, z: 5 }
+      { id: 'pad', name: 'Repair Pad', x: 22, z: 25, s: 2 },
+      { id: 'market', name: 'Market', x: 26, z: 21 },
+      { id: 'factory', name: 'Factory', x: 32.5, z: 21 },
+      { id: 'lab', name: 'Research Lab', x: 39, z: 21 },
+      { id: 'rocket', name: 'Rocket Pad', x: 45, z: 21 }
     ],
     trees: [
-      { x: 2, z: 20, kind: 'oak' }, { x: 6, z: 24, kind: 'oak' }, { x: 12, z: 19, kind: 'oak' },
-      { x: 40, z: 6, kind: 'rubber' }, { x: 44, z: 9, kind: 'rubber' }, { x: 47, z: 5, kind: 'rubber' },
-      { x: 55, z: 30, kind: 'oak' }, { x: 30, z: 50, kind: 'oak' }, { x: 10, z: 45, kind: 'oak' }
+      { x: 18, z: 36, kind: 'oak' }, { x: 22, z: 40, kind: 'oak' }, { x: 28, z: 35, kind: 'oak' },
+      { x: 56, z: 22, kind: 'rubber' }, { x: 60, z: 25, kind: 'rubber' }, { x: 63, z: 21, kind: 'rubber' },
+      { x: 71, z: 46, kind: 'oak' }, { x: 46, z: 66, kind: 'oak' }, { x: 26, z: 61, kind: 'oak' },
+      { x: 6, z: 70, kind: 'oak' }, { x: 80, z: 12, kind: 'oak' }, { x: 84, z: 60, kind: 'rubber' }, { x: 60, z: 84, kind: 'oak' }, { x: 9, z: 10, kind: 'oak' }
     ],
     veins: [
       { id: 'coal', name: 'Coal seam', shape: 'lens', y: [2, 90], hosts: SHALLOW, count: 70, size: [2.5, 5], min: [['coal', 94], ['pyrite', 6]] },

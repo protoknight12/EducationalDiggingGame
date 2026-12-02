@@ -95,6 +95,26 @@ export function setWorld(G) {
     m.rotation.x = -Math.PI / 2; m.position.set(q[0] + q[2] / 2, -0.001, q[1] + q[3] / 2);
     R.scene.add(m); R.worldObjs.push(m);
   });
+  // world border wall (Minecraft-style): translucent drifting stripes on the inner face of the
+  // unbreakable border ring, faded in by distance in render()
+  R.border = [];
+  const bc = document.createElement('canvas'); bc.width = bc.height = 16;
+  const bg = bc.getContext('2d');
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const k = (x + y) & 7;
+    if (k < 2) { bg.fillStyle = k === 0 ? 'rgba(190,240,255,1)' : 'rgba(60,150,255,0.9)'; bg.fillRect(x, y, 1, 1); }
+  }
+  const btex = tex(bc, true); btex.wrapS = btex.wrapT = RepeatWrapping;
+  const H = w.h + 40;
+  [[1, w.d, 0], [w.w - 1, w.d, 0], [w.w, 1, 1], [w.w, w.d - 1, 1]].forEach(function (q, i) {
+    const len = q[2] ? w.w - 2 : w.d - 2;
+    const t = btex.clone(); t.needsUpdate = true; t.repeat.set(len, H);
+    const mat = new MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, fog: false });
+    const m = new Mesh(new PlaneGeometry(len, H), mat);
+    if (q[2]) m.position.set(w.w / 2, 40 - H / 2, q[1]); else { m.rotation.y = Math.PI / 2; m.position.set(q[0], 40 - H / 2, w.d / 2); }
+    m.visible = false; m.userData.edge = i;
+    R.scene.add(m); R.worldObjs.push(m); R.border.push(m);
+  });
   // sky
   if (def.sky === 'earth') {
     for (let i = 0; i < 9; i++) {
@@ -256,6 +276,16 @@ export function render(G, view, dt) {
   R.yaw = view.yaw;
   updateChunks(view.x, view.y, view.z);
   for (let i = 0; i < R.billboards.length; i++) R.billboards[i].rotation.y = view.yaw;
+  if (R.border) {
+    const ww = R.world.w, wd = R.world.d;
+    const dist = [view.x - 1, ww - 1 - view.x, view.z - 1, wd - 1 - view.z];
+    R.borderT = (R.borderT || 0) + (dt || 0);
+    for (let i = 0; i < 4; i++) {
+      const m = R.border[i], a = Math.max(0, Math.min(1, 1 - (dist[i] - 0.4) / 8)) * 0.55;
+      m.visible = a > 0.01; m.material.opacity = a;
+      if (m.visible) { m.material.map.offset.x = R.borderT * 0.15; m.material.map.offset.y = R.borderT * 0.1; }
+    }
+  }
   // fog / sky: bright open sky at the surface, black "lamp light" underground
   const depth = Math.max(0, -view.y);
   const t = Math.min(1, Math.max(0, (depth - 0.6) / 3));

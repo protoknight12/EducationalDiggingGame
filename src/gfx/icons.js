@@ -23,16 +23,16 @@ export const TPL = {
     '......ooo.......', '....oohhlo......', '...ohhwllmoo....', '..ohhllllmmmo...',
     '..ohllllmmmmdo..', '.ohllllmmmmmdo..', '.olllmmmmmmddo..', '..olmmmmmddddo..',
     '..oodddddddoo...', '....ooooooo.....', '................', '................'],
-  ingot: [
+  ingot: [  // redrawn in the pixel-art MCP editor
     '................', '................', '................', '................',
-    '................', '.....oooooooo...', '....ohhhhhhhho..', '...ohhhhhhhhlo..',
-    '..oooooooooooo..', '..ollllllllllo..', '.olllllllllllmo.', '.ommmmmmmmmmmdo.',
-    '.oooooooooooooo.', '................', '................', '................'],
-  dust: [
+    '......oooooooo..', '.....ohhhhhhhlo.', '....ohwhhhhhllo.', '...ohhhhhhhhllo.',
+    '..ooooooooooolo.', '..olllllllllomdo', '..olmmmmmmmmlmdo', '..ommmmmmmmmmddo',
+    '..odddddddddmdo.', '..oooooooooooo..', '................', '................'],
+  dust: [  // redrawn in the pixel-art MCP editor
     '................', '................', '................', '................',
-    '................', '................', '.......oo.......', '.....oohhoo.....',
-    '....ohhlllmo....', '...ohllllmmmo...', '..ohlllmlmmmdo..', '..olllmmmmmddo..',
-    '.ollmmmmmmdddmo.', '.ommmmmmddddddo.', '..oooooooooooo..', '................'],
+    '................', '................', '.......ooo......', '......ohhlo.....',
+    '.....ohwhllo....', '....ohhlhlmmo...', '...ohlllllmmmo..', '..ohllmlllmmdmo.',
+    '..olllllmmmdmdo.', '.ollmlmmmmmdddmo', '.ommmmmmdmdddddo', '..oooooooooooooo'],
   crystal: [
     '................', '.......oo.......', '......ohlo......', '......ohlo......',
     '..oo..ohlmo.....', '.ohlo.ohlmo..oo.', '.ohlo.ohlmo.ohlo', '.ohlmoohlmo.ohlo',
@@ -43,21 +43,21 @@ export const TPL = {
     '..ohhoddmdmdmo..', '.ohllhodmmdmmdo.', '.ohlmlhodmmdmdo.', '.ohlmlhodmdmmdo.',
     '.ohllhoddmmdmdo.', '..ohhodmdmmdmo..', '...oooooooooo...', '................',
     '................', '................', '................', '................'],
-  flask: [
-    '................', '.....oooooo.....', '......ogGo......', '......ogGo......',
-    '.....oggGGo.....', '....oggggGGo....', '...ohlllllllo...', '...ollllllmmo...',
-    '..ollllllmmmmo..', '..olllllmmmmdo..', '.ollllmmmmmmddo.', '.olllmmmmmmdddo.',
-    '.ommmmmmmmddddo.', '..oooooooooooo..', '................', '................'],
-  gas: [
-    '................', '......oooo......', '.....oGggGo.....', '......oooo......',
-    '.....oooooo.....', '....ohhllmdo....', '....ohllmmdo....', '....owwwwwwo....',
-    '....ohllmmdo....', '....ohllmmdo....', '....ohllmmdo....', '....ohllmmdo....',
-    '....ohllmmdo....', '....ohllmmdo....', '.....oooooo.....', '................'],
-  sheet: [
-    '................', '................', '..oooooooooooo..', '..ohhllllllllo..',
-    '..ohwlllllllmo..', '..olwwllllllmo..', '..ollwwlllllmo..', '..olllwwllllmo..',
-    '..ollllwwlllmo..', '..olllllwwllmo..', '..ollllllwwlmo..', '..olllllllwlmo..',
-    '..ommmmmmmmmdo..', '..oooooooooooo..', '................', '................'],
+  flask: [  // redrawn in the pixel-art MCP editor
+    '......oBBo......', '......ogGo......', '......owGo......', '......owGo......',
+    '....ooggGGoo....', '...ogggggGGGo...', '..oggwgggGGGGo..', '..ogwggggGGGGo..',
+    '..ogwggggGGGGo..', '.ohhhhhhhhhhhho.', '.ollllmmhmmdddo.', '..ollmhmmmdddo..',
+    '..olmmmmmhdddo..', '...ommmmddddo...', '....ommddddo....', '.....oooooo.....'],
+  gas: [  // redrawn in the pixel-art MCP editor
+    '................', '......oooo......', '.....osSSco.....', '......oSSo......',
+    '.....oooooo.....', '....ohhllmdo....', '...ohwhllmmdo...', '...ollllllmmo...',
+    '...olwllllmdo...', '...olllllmmdo...', '...olwllllmdo...', '...olllllmmdo...',
+    '...olllllmmdo...', '...olllllmmdo...', '....ommmmmdo....', '.....oooooo.....'],
+  sheet: [  // redrawn in the pixel-art MCP editor
+    '................', '................', '...ooooooooooo..', '..ohhhhhhhhhhlo.',
+    '..ohwllllwlllmo.', '..olwwllllwllmo.', '..ollwwllllwlmo.', '..olllwwllllwmo.',
+    '..ollllwwllllmo.', '..olllllwwlllmo.', '..ollllllwwllmo.', '..olllllllwllmo.',
+    '..ommmmmmmmmmdo.', '..oooooooooooo..', '................', '................'],
   ball: [
     '................', '................', '................', '......oooo......',
     '....oohhllo.....', '...ohhwllmmo....', '..ohhwlllmmmo...', '..ohllllmmmmo...',
@@ -73,26 +73,26 @@ export const TPL = {
     '.ohtttlllttttmo.', '.ohlltcccctllmo.', '.ohlptcccctplmo.', '.ohllpccccpllmo.',
     '.ohlltcccctllmo.', '.ohtttlllttttmo.', '.ohlllllllpplmo.', '.ohllttttlpplmo.',
     '.ommmmmmmmmmmdo.', '.oooooooooooooo.', '................', '................'],
-  motor: [
-    '................', '................', '................', '................',
-    '...oooooooo.....', '..ohhhhhhhho....', '..ohcCcCcClo....', '..ohCcCcCcmoooo.',
-    '..ohcCcCcCmosso.', '..ohCcCcCcmoooo.', '..ohcCcCcCdo....', '..oddddddddo....',
-    '...oooooooo.....', '................', '................', '................'],
-  cell: [
-    '................', '................', '......oooo......', '......oTTo......',
-    '....oooooooo....', '....ommmmmdo....', '....ohhhhhlo....', '....ohllllmo....',
-    '....ohl++lmo....', '....ohllllmo....', '....ohllllmo....', '....ommmmmdo....',
-    '....ommmmmdo....', '....oooooooo....', '................', '................'],
+  motor: [  // redrawn in the pixel-art MCP editor
+    '................', '................', '................', '....oooooooo....',
+    '...osssssssSo...', '..osowowowoSco..', '..osCCCCCCCSco..', '..osCCtCtCCSoooo',
+    '..osCtCtCtCSsSSo', '..osCCCCCCCSoooo', '..osowowowoSco..', '...oSSSSSSSco...',
+    '....oooooooo....', '...oSo....oSo...', '...oco....oco...', '................'],
+  cell: [  // redrawn in the pixel-art MCP editor
+    '................', '......oooo......', '......oTSo......', '.....oooooo.....',
+    '....osssssSo....', '....oSSSSSco....', '....ohhllmdo....', '....ohwllmdo....',
+    '....oyyyyyyo....', '....ohl+lmdo....', '....ohl++mdo....', '....ohllmmdo....',
+    '....ohllmmdo....', '....osssssSo....', '.....oooooo.....', '................'],
   laser: [
     '................', '................', '................', '................',
     '................', '.ooooo..........', '.oSsSoooooooo...', '.oSsSohhhhhhho..',
     '.oSsSollllllmow.', '.oSsSommmmmmdo..', '.oSsSoooooooo...', '.ooooo..........',
     '................', '................', '................', '................'],
-  gauze: [
-    '................', '................', '................', '..oooooooooooo..',
-    '..ohhhhhhhhhmo..', '..ohohohohohmo..', '..ohlllllllldo..', '..ohololololdo..',
-    '..ohlllllllldo..', '..ohmomomomodo..', '..ohmmmmmmmmdo..', '..odddddddddoo..',
-    '..oooooooooooo..', '................', '................', '................'],
+  gauze: [  // redrawn in the pixel-art MCP editor
+    '................', '................', '..oooooooooooo..', '..osssssssssSo..',
+    '..oshlhlhlhlSo..', '..oslmlmlmlmSo..', '..oshlhlhlhlSo..', '..oslmlmlmlmSo..',
+    '..oshlhwhlhlSo..', '..oslmlmlmlmSo..', '..oshlhlhlhlSo..', '..oslmlmlmldSo..',
+    '..oSSSSSSSSSco..', '..oooooooooooo..', '................', '................'],
   dynamite: [
     '.........w......', '........wyw.....', '.........f......', '........f.......',
     '.......oo.......', '.....oooooo.....', '....ohhllmdo....', '....ohhllmdo....',

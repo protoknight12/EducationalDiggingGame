@@ -6,7 +6,8 @@ Back to [INDEX](INDEX.md). Files: `src/data/worlds.js` (definitions), `src/game/
 - Block `(x, y, z)`: x east, z south, **y = depth in blocks** (0 = surface layer). 1 block = **5 m** of depth for display (`metersPerTile`), so layer depths match the encyclopedia.
 - three.js space: block fills X `[x,x+1]`, Y `[-y-1,-y]`, Z `[z,z+1]` → the surface is the plane `Y = 0`.
 - Storage: `Uint8Array host`, `ore`, `dug`; index `(y*d + z)*w + x`. Out-of-bounds below/around = `T.CORE` (solid, never meshed); above surface = air.
-- Sizes: Earth 64×64×260, Moon 48×48×120, Asteroid 40×40×90. Full Earth generation ≈ 180 ms in node.
+- Sizes: **Earth 96×96×260** (grew from 64×64 in Dec 2026, base moved 16 blocks in: `def.grew`), Moon 48×48×120, Asteroid 40×40×90. Full Earth generation ≈ 240 ms in node.
+- **World border (Minecraft-style):** the outermost ring of columns (`World.isBorder`) is undiggable (`dig` refuses, `hardness` = 99, feed says WORLD BORDER) and caves cut into it are refilled after generation, so a hole at the edge always has a rock wall. The player is clamped 1.3 blocks inside the map; render3d draws a striped wall that fades in near the edge. Outside the map is only the decorative ground plane.
 
 ## Block types (`worlds.js`)
 - `HOSTS[T.*]`: host rock with `digMohs`, texture `style`, optional `drop` item. `T.MAGMA` is `liquid` + `glow`. `T.PAD` = unbreakable base foundation (covers `def.base` rect on layer 0).
@@ -32,3 +33,4 @@ Each vein def: `{ id, name, note?, shape, y:[min,max] rows, hosts:[T...], count 
 
 ## Saving
 Only the `dug` bitmap is saved, run-length encoded (`packDug` / `applyDug`, comma-separated base-36 runs) per world in `st.dug[worldId]`. Generation is deterministic from `st.seed`, so worlds rebuild exactly. Editing generation **changes existing worlds** (dug holes stay but ores move) — acceptable, but note it in the changelog.
+- Save version **3**: when a world grows, `deserialize` remaps `st.dug[id]` with `remapDug` and shifts `st.player` by `grew.by` (v2→v3 = Earth 64→96). Trees are saved by index, so only append new trees.
