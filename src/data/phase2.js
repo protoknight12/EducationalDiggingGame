@@ -332,8 +332,8 @@ export const P2_MACHINES = [
     desc: 'Dissolves ores in acid or alkali, then separates look-alike metals by shuttling them between water and an organic solvent hundreds of times. Rare earths, PGMs, uranium and by-product metals all go through here.', wiki: 'Hydrometallurgy' },
   { id: 'centrifuge', name: 'Gas Centrifuge Cascade', real: 'Uranium enrichment', cost: [['plate_steel', 6], ['gear_steel', 4], ['aluminium', 6], ['motor', 4], ['circuit', 2]], coins: 1500,
     desc: 'Spins uranium hexafluoride gas at tens of thousands of rpm. Slightly heavier U-238 drifts to the wall; the U-235-rich gas is drawn from the middle and passed to the next stage.', wiki: 'Gas_centrifuge' },
-  { id: 'reactor', name: 'Nuclear Reactor', real: 'Research & breeder reactor', cost: [['plate_steel', 24], ['brick', 30], ['lead', 16], ['control_rod', 4], ['motor', 4], ['circuit', 4]], coins: 4000,
-    desc: 'A fission reactor with a neutron-irradiation channel. Built from the Factory, it then stands at your base: a containment dome and cooling tower. Every irradiation uses up a fuel rod.', wiki: 'Nuclear_reactor', structure: true }
+  { id: 'reactor', name: 'Nuclear Reactor', real: 'Research & breeder reactor', cost: [['concrete', 30], ['plate_steel', 24], ['lead', 16], ['control_rod', 4], ['motor', 4], ['circuit', 4]], coins: 4000,
+    desc: 'A fission reactor with a neutron-irradiation channel inside a steel-lined concrete containment. Built from the Factory, it then stands at your base: a containment dome and cooling tower. Every irradiation uses up a fuel rod.', wiki: 'Nuclear_reactor', structure: true }
 ];
 
 // ───────────────────────── recipes ─────────────────────────

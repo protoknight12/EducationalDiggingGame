@@ -22,7 +22,10 @@ Back to [INDEX](INDEX.md). Files: `src/data/*.js`, `src/game/state.js`. Related:
 - Machines `fusion` (tokamak: deuterium + tritium/he3 → plasma_charge + helium4) and `accelerator` (target + beam + plasma_charge → element), both `structure: true` base billboards.
 
 ## Recipes (`recipes.js`)
-`MACHINES` (cost, coins) and `RECIPES` `{id, m, in:[[id,n,altCrushed?]], out, t, eq, note}`; `'#fuel'` = coal or charcoal. New recipes: azurite→3Cu, sphalerite→Zn, stibnite+Fe→Sb, cinnabar→Hg, gypsum→plaster, brass, magnetite→3Fe, chalcopyrite+sand→Cu+S, fluorite-fluxed steel, pyrite→H₂SO₄+hematite. Lead–acid cells now need antimony; Launch Pad needs plaster; Hydraulic Drive needs brass.
+`MACHINES` (cost, coins) and `RECIPES` `{id, m, in:[[id,n,altCrushed?]], out, t, eq, note}`; `'#fuel'` = coal or charcoal. New recipes: azurite→3Cu, sphalerite→Zn, stibnite+Fe→Sb, cinnabar→Hg, gypsum→plaster, brass, magnetite→3Fe, chalcopyrite+sand→Cu+S, fluorite-fluxed steel, pyrite→H₂SO₄+hematite. Lead–acid cells now need antimony; Hydraulic Drive needs brass (+ plaster moulds).
+
+### Realism pass (Dec 2026, owner: "no rocket made of firebricks")
+Build costs use what the real thing is made of. Launch Pad = concrete + steel + firebrick flame trench; Nuclear Reactor = concrete containment; Rocket Mk I = aluminium tanks, copper engine, steel, circuits, rubber O-rings; Mk II = titanium, nickel superalloy, aluminium; heat shield = alumina + quartz tiles; Alloy Smelter = firebrick + clay crucibles; Blast Furnace = firebrick, copper tuyeres, lime mortar; Crusher = iron + bronze. New items **cement** (Furnace: limestone + clay + gypsum) and **concrete** (Assembler: cement + sand + water + iron rebar). Glass = sand + limestone + wood ash ("forest glass"); LFP cells need phosphorus; synthetic diamond needs an iron solvent-catalyst. When adding recipes, keep to real materials.
 
 ## Skills (`skills.js`)
 `fx: {set, mul, add, flag}` applied by `state.recomputeStats` onto `st.stat`. Stats: drillPower, drillSpeed, hullMax, cargoMax (16 base), moveSpeed, thrust, light (fog distance, 9 base), sellMult, machineSpeed, chemSpeed, fallDmg, heatDmg, veinMine, areaChance, blastChance, geo, scanner, moon, asteroid. The old Power (battery) branch became **Power Tools** (same ids `p_*` so saves keep them).

@@ -14,11 +14,11 @@ export const MACHINES = [
   { id: 'furnace', name: 'Furnace', real: 'Bloomery / kiln', cost: [['limestone', 8], ['clay', 6]], coins: 0,
     desc: 'A simple fuel-fired furnace. Burns coal or charcoal to smelt ores, fire clay and bake limestone.',
     wiki: 'Bloomery' },
-  { id: 'alloy', name: 'Alloy Smelter', real: 'Crucible furnace', cost: [['brick', 10], ['copper', 4]], coins: 20,
+  { id: 'alloy', name: 'Alloy Smelter', real: 'Crucible furnace', cost: [['brick', 10], ['clay', 6]], coins: 20,
     desc: 'Melts metals together into alloys.', wiki: 'Bronze' },
-  { id: 'crusher', name: 'Crusher', real: 'Jaw / cone crusher', cost: [['bronze', 6], ['brick', 4]], coins: 40,
+  { id: 'crusher', name: 'Crusher', real: 'Jaw / cone crusher', cost: [['iron', 6], ['bronze', 4]], coins: 40,
     desc: 'Crushes ore to free more mineral from the waste rock. 1 ore → 2 crushed ore. (Ore doubling!)', wiki: 'Crusher' },
-  { id: 'blast', name: 'Blast Furnace', real: 'Blast & arc furnace', cost: [['brick', 20], ['bronze', 6], ['quicklime', 4]], coins: 80,
+  { id: 'blast', name: 'Blast Furnace', real: 'Blast & arc furnace', cost: [['brick', 20], ['copper', 4], ['quicklime', 4]], coins: 80,
     desc: 'A tall furnace with a hot air blast. Reduces iron ore to iron and handles the hottest reductions.', wiki: 'Blast_furnace' },
   { id: 'assembler', name: 'Assembler', real: 'Workshop', cost: [['iron', 6], ['bronze', 4], ['copper', 4]], coins: 100,
     desc: 'Builds parts: wire, motors, circuits and batteries.', wiki: null },
@@ -30,8 +30,8 @@ export const MACHINES = [
     desc: 'Lead-lined vessel for acids, bases and chlorination.', wiki: 'Contact_process' },
   { id: 'hpht', name: 'HPHT Press', real: 'Belt / cubic press', cost: [['steel', 10], ['wc', 4], ['motor', 2]], coins: 1000,
     desc: 'Squeezes graphite at ~5 GPa and ~1500 °C between tungsten carbide anvils until it becomes diamond.', wiki: 'Synthetic_diamond' },
-  { id: 'launchpad', name: 'Launch Pad', real: 'Launch complex', cost: [['steel', 16], ['brick', 24], ['quicklime', 8], ['plaster', 6]], coins: 800,
-    desc: 'Concrete pad and tower for rockets. Rockets themselves are unlocked in the Lab.', wiki: null, noRecipes: true }
+  { id: 'launchpad', name: 'Launch Pad', real: 'Launch complex', cost: [['concrete', 24], ['steel', 16], ['brick', 8]], coins: 800,
+    desc: 'A reinforced-concrete pad with a steel service tower and a firebrick-lined flame trench that carries the exhaust away. Rockets themselves are unlocked in the Lab.', wiki: null, noRecipes: true }
 ];
 
 export const RECIPES = [
@@ -46,8 +46,8 @@ export const RECIPES = [
     eq: 'SnO2 + C → Sn + CO2', note: 'Carbon reduces tin oxide to metal.' },
   { id: 'smelt_pb', m: 'furnace', in: [['galena', 1, 'crushed_galena'], ['#fuel', 1]], out: [['lead', 1]], t: 4,
     eq: '2PbS + 3O2 → 2PbO + 2SO2; PbO + C → Pb + CO', note: 'Roast the sulfide in air, then reduce the oxide with carbon.' },
-  { id: 'glass', m: 'furnace', in: [['sand', 2], ['#fuel', 1]], out: [['glass', 1]], t: 4,
-    eq: 'SiO2 (crystal) → SiO2 (glass)', note: 'Melt silica and cool it fast so it can\'t re-crystallize.' },
+  { id: 'glass', m: 'furnace', in: [['sand', 2], ['limestone', 1], ['wood', 1]], out: [['glass', 2]], t: 4,
+    eq: 'SiO2 + CaO + K2O (wood ash) → potash–lime glass', note: '"Forest glass": burnt wood gives potash, a flux that melts sand at a workable temperature, and lime makes it water-resistant. Pure silica would need ~1700 °C.' },
   { id: 'smelt_cu_az', m: 'furnace', in: [['azurite', 1, 'crushed_azurite'], ['#fuel', 1]], out: [['copper', 3]], t: 5,
     eq: 'Cu3(CO3)2(OH)2 → 3CuO + 2CO2 + H2O; CuO + C → Cu + CO', note: 'Three copper atoms per formula unit, so azurite gives 3 copper.' },
   { id: 'smelt_zn', m: 'furnace', in: [['sphalerite', 1, 'crushed_sphalerite'], ['#fuel', 2]], out: [['zinc', 1]], t: 5,
@@ -58,6 +58,8 @@ export const RECIPES = [
     eq: 'HgS + O2 → Hg + SO2', note: 'Roasting drives mercury off as vapour, which condenses into liquid metal.' },
   { id: 'plaster', m: 'furnace', in: [['gypsum', 2], ['#fuel', 1]], out: [['plaster', 2]], t: 3,
     eq: 'CaSO4·2H2O → CaSO4·½H2O + 1½H2O', note: 'Gentle heating (~150 °C) drives off most of the water: plaster of Paris.' },
+  { id: 'cement', m: 'furnace', in: [['limestone', 3], ['clay', 1], ['gypsum', 1], ['#fuel', 2]], out: [['cement', 3]], t: 6,
+    eq: 'CaCO3 + clay (SiO2, Al2O3) → clinker (Ca3SiO5, Ca2SiO4…) at 1450 °C; + ~5% gypsum', note: 'Portland cement: kiln clinker ground with a little gypsum, which stops it setting too fast.' },
   { id: 'quicklime', m: 'furnace', in: [['limestone', 1], ['#fuel', 1]], out: [['quicklime', 1]], t: 3,
     eq: 'CaCO3 → CaO + CO2', note: 'Calcination at ~900 °C, like a lime kiln.' },
 
@@ -106,14 +108,16 @@ export const RECIPES = [
     eq: 'Fe–Ni metal → Fe + Ni', note: 'Simplified: real nickel refining uses carbonyl or electrolytic methods.' },
 
   // Assembler
+  { id: 'concrete', m: 'assembler', in: [['cement', 1], ['sand', 2], ['water', 1], ['iron', 1]], out: [['concrete', 4]], t: 4,
+    eq: 'Ca3SiO5 + H2O → C–S–H gel + Ca(OH)2 (hydration)', note: 'Cement, sand and water cast around iron rebar. It hardens by reacting with water, not by drying.' },
   { id: 'wire', m: 'assembler', in: [['copper', 1]], out: [['wire', 3]], t: 2, eq: 'Cu (drawn into wire)', note: 'Wire drawing through smaller and smaller dies.' },
   { id: 'motor', m: 'assembler', in: [['iron', 2], ['wire', 4]], out: [['motor', 1]], t: 5, eq: 'F = I·L × B', note: 'Current in a magnetic field feels a force — the Lorentz force spins the shaft.' },
   { id: 'circuit', m: 'assembler', in: [['silicon', 1], ['wire', 2], ['gold', 1], ['glass', 1]], out: [['circuit', 1]], t: 6,
     eq: 'Si chips + Cu traces + Au contacts', note: 'Glass fiber board, copper traces, gold contacts, silicon chips.' },
   { id: 'pbcell', m: 'assembler', in: [['lead', 2], ['antimony', 1], ['h2so4', 1]], out: [['pbcell', 1]], t: 5,
     eq: 'Pb + PbO2 + 2H2SO4 ⇌ 2PbSO4 + 2H2O', note: 'Antimony hardens the lead grids. Discharging turns both plates into lead sulfate; charging reverses it.' },
-  { id: 'licell', m: 'assembler', in: [['li2co3', 1], ['graphite', 1], ['aluminium', 1], ['copper', 1], ['iron', 1]], out: [['licell', 1]], t: 6,
-    eq: 'LiC6 + FePO4 ⇌ C6 + LiFePO4', note: 'LFP chemistry: Li⁺ moves between graphite and iron phosphate. Al and Cu foils collect current.' },
+  { id: 'licell', m: 'assembler', in: [['li2co3', 1], ['graphite', 1], ['aluminium', 1], ['copper', 1], ['iron', 1], ['phosphorus', 1]], out: [['licell', 1]], t: 6,
+    eq: 'LiC6 + FePO4 ⇌ C6 + LiFePO4', note: 'LFP chemistry: the cathode is lithium iron phosphate (that needs phosphorus); Li⁺ shuttles to the graphite anode. Al and Cu foils collect the current.' },
   { id: 'rubylaser', m: 'assembler', in: [['ruby', 1], ['glass', 1], ['circuit', 1], ['wire', 2]], out: [['rubylaser', 1]], t: 8,
     eq: 'Cr³⁺ in Al2O3 → 694 nm light', note: 'Chromium ions in the ruby are pumped by a flash lamp and emit red light.' },
   { id: 'fusioncell', m: 'assembler', in: [['he3', 2], ['titanium', 1], ['circuit', 1]], out: [['fusioncell', 1]], t: 10,
@@ -153,8 +157,8 @@ export const RECIPES = [
     eq: 'TiCl4 + 4Na → Ti + 4NaCl', note: 'Hunter process (1910) — and you get most of your salt back!' },
 
   // HPHT press
-  { id: 'syndiamond', m: 'hpht', in: [['graphite', 4]], out: [['syndiamond', 1]], t: 12,
-    eq: 'C (graphite) → C (diamond)', note: '~5 GPa and ~1500 °C with a molten metal catalyst.' }
+  { id: 'syndiamond', m: 'hpht', in: [['graphite', 4], ['iron', 1]], out: [['syndiamond', 1]], t: 12,
+    eq: 'C (graphite) → C (diamond)', note: '~5 GPa and ~1500 °C. Molten iron (or nickel/cobalt) dissolves the carbon and lets it re-crystallize as diamond.' }
 ];
 
 // periodic-table update, phase 1

@@ -14,10 +14,10 @@ export const SKILLS = [
   { id: 'd_diamond', name: 'Diamond Drill', col: 0, row: 3, req: ['d_tc'], cost: [['syndiamond', 3], ['wc', 3]], coins: 5000,
     fx: { set: { drillPower: 10.5 } }, desc: 'Cuts anything — even natural diamond (Mohs 10).' },
   // Drill speed
-  { id: 'd_sharp', name: 'Sharpened Bit', col: 1, row: 0, req: [], cost: [['copper', 4]], coins: 40,
-    fx: { mul: { drillSpeed: 1.25 } }, desc: '+25% drilling speed.' },
-  { id: 'd_hydraulic', name: 'Hydraulic Drive', col: 1, row: 1, req: ['d_sharp'], cost: [['motor', 2], ['rubber', 4], ['brass', 4]], coins: 300,
-    fx: { mul: { drillSpeed: 1.35 } }, desc: '+35% drilling speed.' },
+  { id: 'd_sharp', name: 'Sharpened Bit', col: 1, row: 0, req: [], cost: [['sand', 6]], coins: 40,
+    fx: { mul: { drillSpeed: 1.25 } }, desc: '+25% drilling speed. Quartz sand is the abrasive that grinds the bit sharp.' },
+  { id: 'd_hydraulic', name: 'Hydraulic Drive', col: 1, row: 1, req: ['d_sharp'], cost: [['motor', 2], ['rubber', 4], ['brass', 4], ['plaster', 2]], coins: 300,
+    fx: { mul: { drillSpeed: 1.35 } }, desc: '+35% drilling speed. Brass fittings cast in plaster moulds, rubber seals and hoses.' },
   { id: 'd_platinum', name: 'Platinum Bit Coating', col: 1, row: 2, req: ['d_hydraulic'], cost: [['platinum', 3]], coins: 2500,
     fx: { mul: { drillSpeed: 1.5 } }, desc: '+50% drilling speed.' },
   // Power tools (REx-style drill abilities; the battery is gone — mine as long as you like)
@@ -38,8 +38,8 @@ export const SKILLS = [
     fx: { mul: { fallDmg: 0.4 } }, desc: '-60% fall damage.' },
   { id: 'h_steel', name: 'Steel Chassis', col: 3, row: 2, req: ['h_bronze'], cost: [['steel', 10]], coins: 400,
     fx: { set: { hullMax: 250 } }, desc: 'Hull 250.' },
-  { id: 'h_heat', name: 'Ceramic Heat Shield', col: 3, row: 3, req: ['h_steel'], cost: [['alumina', 6], ['brick', 8]], coins: 600,
-    fx: { mul: { heatDmg: 0.3 } }, desc: '-70% magma damage.' },
+  { id: 'h_heat', name: 'Ceramic Heat Shield', col: 3, row: 3, req: ['h_steel'], cost: [['alumina', 6], ['quartz', 4]], coins: 600,
+    fx: { mul: { heatDmg: 0.3 } }, desc: '-70% magma damage. Silica-fibre and alumina tiles, like the Space Shuttle\'s heat shield.' },
   { id: 'h_ti', name: 'Titanium Frame', col: 3, row: 4, req: ['h_steel'], cost: [['titanium', 8]], coins: 3000,
     fx: { set: { hullMax: 450 } }, desc: 'Hull 450.' },
   { id: 'h_lead', name: 'Lead-Lined Cargo Bay', col: 3, row: 5, req: ['h_steel'], cost: [['lead', 24], ['plate_steel', 4]], coins: 800,
@@ -60,8 +60,8 @@ export const SKILLS = [
     fx: { mul: { thrust: 1.25 } }, desc: '+25% thrust.' },
   { id: 'm_treads', name: 'Rubber Treads', col: 5, row: 1, req: ['m_thrust'], cost: [['rubber', 4]], coins: 200,
     fx: { mul: { moveSpeed: 1.25 } }, desc: '+25% driving speed.' },
-  { id: 'm_h2', name: 'Hydrogen Thrusters', col: 5, row: 2, req: ['m_thrust'], cost: [['steel', 4], ['hydrogen', 6]], coins: 600,
-    fx: { mul: { thrust: 1.25, moveSpeed: 1.1 } }, desc: '+25% thrust and +10% speed.' },
+  { id: 'm_h2', name: 'Hydrogen Thrusters', col: 5, row: 2, req: ['m_thrust'], cost: [['steel', 4], ['hydrogen', 6], ['oxygen', 3]], coins: 600,
+    fx: { mul: { thrust: 1.25, moveSpeed: 1.1 } }, desc: '+25% thrust and +10% speed. Hydrogen burns with oxygen; the only exhaust is water vapour.' },
   { id: 'm_nickel', name: 'Nickel Superalloy Nozzles', col: 5, row: 3, req: ['m_h2'], cost: [['nickel', 4], ['titanium', 2]], coins: 2500,
     fx: { mul: { thrust: 1.3 } }, desc: '+30% thrust.' },
   // Vision
@@ -86,10 +86,10 @@ export const SKILLS = [
     fx: { mul: { chemSpeed: 2 } }, desc: 'Chemical reactor 2× faster.' },
   // Space
   { id: 's_rocket1', name: 'Rocket Mk I', col: 8, row: 0, req: [], reqMachine: 'launchpad',
-    cost: [['aluminium', 10], ['steel', 10], ['circuit', 4], ['rubber', 6]], coins: 2000,
-    fx: { flag: { moon: true } }, desc: 'Unlocks flights to the Moon. Needs the Launch Pad. Fuel: hydrogen + oxygen.' },
-  { id: 's_rocket2', name: 'Rocket Mk II', col: 8, row: 1, req: ['s_rocket1'], cost: [['titanium', 8], ['circuit', 4]], coins: 4000,
-    fx: { flag: { asteroid: true } }, desc: 'Unlocks flights to a metal-rich asteroid.' }
+    cost: [['aluminium', 12], ['copper', 6], ['steel', 6], ['circuit', 4], ['rubber', 2]], coins: 2000,
+    fx: { flag: { moon: true } }, desc: 'Unlocks flights to the Moon. Needs the Launch Pad. Fuel: hydrogen + oxygen. Aluminium propellant tanks, a copper-lined regeneratively cooled engine, steel turbopump, avionics and rubber O-ring seals.' },
+  { id: 's_rocket2', name: 'Rocket Mk II', col: 8, row: 1, req: ['s_rocket1'], cost: [['titanium', 8], ['nickel', 4], ['aluminium', 6], ['circuit', 4]], coins: 4000,
+    fx: { flag: { asteroid: true } }, desc: 'Unlocks flights to a metal-rich asteroid. Titanium structure, nickel-superalloy turbine blades and bigger aluminium tanks.' }
 ];
 
 export const SKILL_BY_ID = {};

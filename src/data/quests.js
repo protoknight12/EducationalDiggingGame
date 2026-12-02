@@ -29,7 +29,7 @@ export const QUESTS = [
   { id: 'q_al', title: 'Make 4 Aluminium', hint: 'Bauxite + NaOH → Alumina (reactor), Alumina + Graphite → Aluminium (electrolyzer).', reward: 200, check: function (g) { return g.made('aluminium') >= 4; } },
   { id: 'q_wc', title: 'Make Tungsten Carbide', hint: 'Wolframite + NaOH → WO₃ → + H₂ → W → + graphite → WC.', reward: 250, check: function (g) { return g.made('wc') >= 1; } },
   { id: 'q_drill4', title: 'Research the Tungsten Carbide Drill', hint: 'Mohs 9: emeralds and rubies!', reward: 300, check: function (g) { return g.skill('d_tc'); } },
-  { id: 'q_rocket', title: 'Build the Launch Pad + Rocket Mk I', hint: 'Launch Pad in the Factory, rocket in the Lab.', reward: 400, check: function (g) { return g.skill('s_rocket1'); } },
+  { id: 'q_rocket', title: 'Build the Launch Pad + Rocket Mk I', hint: 'Launch Pad (Factory) is reinforced concrete: Cement (limestone + clay + gypsum in the Furnace) mixed with sand, water and iron rebar in the Assembler. Then build the rocket in the Lab: aluminium tanks, a copper engine, steel, circuits, rubber seals.', reward: 400, check: function (g) { return g.skill('s_rocket1'); } },
   { id: 'q_moon', title: 'Fly to the Moon', hint: 'Use the Rocket Pad. Fuel: 4 H₂ + 2 O₂.', reward: 300, check: function (g) { return g.visited('moon'); } },
   { id: 'q_he3', title: 'Collect 4 Helium-3', hint: 'Glowing grains in the lunar regolith, right below the lander.', reward: 300, check: function (g) { return g.total('he3') >= 4; } },
   { id: 'q_ti', title: 'Make Titanium', hint: 'Ilmenite + Cl₂ + C → TiCl₄, then TiCl₄ + 4 Na → Ti.', reward: 500, check: function (g) { return g.made('titanium') >= 1; } },
