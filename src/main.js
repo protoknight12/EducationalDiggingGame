@@ -114,7 +114,7 @@ G.interact = function (near) {
       else hint('Build the Launch Pad in the Factory first, then research a rocket in the Lab.');
       break;
     case 'lander': openPanel('travel'); break;
-    case 'reactor': openPanel('factory', 'machines'); break;
+    case 'reactor': case 'fusion': case 'accelerator': openPanel('factory', 'machines'); break;
     default: openPanel('inv'); break;
   }
 };

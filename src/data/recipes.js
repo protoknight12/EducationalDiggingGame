@@ -6,6 +6,7 @@
 
 import { P1_MACHINES, P1_RECIPES, P1_CRUSHABLE } from './phase1.js';
 import { P2_MACHINES, P2_RECIPES, P2_CRUSHABLE } from './phase2.js';
+import { P3_MACHINES, P3_RECIPES } from './phase3.js';
 
 export const FUELS = ['coal', 'charcoal'];
 
@@ -157,7 +158,7 @@ export const RECIPES = [
 ];
 
 // periodic-table update, phase 1
-P1_MACHINES.concat(P2_MACHINES).forEach(function (m) {
+P1_MACHINES.concat(P2_MACHINES, P3_MACHINES).forEach(function (m) {
   // keep the Launch Pad last in the build list
   const lp = MACHINES.findIndex(function (x) { return x.id === 'launchpad'; });
   MACHINES.splice(lp < 0 ? MACHINES.length : lp, 0, m);
@@ -165,7 +166,7 @@ P1_MACHINES.concat(P2_MACHINES).forEach(function (m) {
 P1_CRUSHABLE.concat(P2_CRUSHABLE).forEach(function (id) {
   RECIPES.push({ id: 'crush_' + id, m: 'crusher', in: [[id, 1]], out: [['crushed_' + id, 2]], t: 2, eq: 'mechanical: no reaction', note: 'Frees more mineral from waste rock.' });
 });
-P1_RECIPES.concat(P2_RECIPES).forEach(function (r) { RECIPES.push(r); });
+P1_RECIPES.concat(P2_RECIPES, P3_RECIPES).forEach(function (r) { RECIPES.push(r); });
 
 export const RECIPE_BY_ID = {};
 RECIPES.forEach(function (r) { RECIPE_BY_ID[r.id] = r; });

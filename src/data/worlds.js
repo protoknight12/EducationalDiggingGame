@@ -94,7 +94,10 @@ export const WORLDS = {
       { id: 'lab', name: 'Research Lab', x: 39, z: 21 },
       { id: 'rocket', name: 'Rocket Pad', x: 45, z: 21 },
       // phase 2 structure: only shown (and usable) once the Nuclear Reactor is built in the Factory
-      { id: 'reactor', name: 'Nuclear Reactor', x: 42, z: 27.5, requires: 'reactor' }
+      { id: 'reactor', name: 'Nuclear Reactor', x: 42, z: 27.5, requires: 'reactor' },
+      // phase 3 structures
+      { id: 'fusion', name: 'Fusion Reactor', x: 29, z: 28.5, requires: 'fusion' },
+      { id: 'accelerator', name: 'Particle Accelerator', x: 35.5, z: 28.5, requires: 'accelerator' }
     ],
     trees: [
       { x: 18, z: 36, kind: 'oak' }, { x: 22, z: 40, kind: 'oak' }, { x: 28, z: 35, kind: 'oak' },

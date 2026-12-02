@@ -120,7 +120,7 @@ function periodicTableHTML(G, PS) {
       h += '<button class="pt ' + cls + (sel && sel.sym === e.sym ? ' sel' : '') + '" data-act="ptel" data-a="' + e.sym + '"' + (found ? ' style="background:' + e.color + '"' : '') + '><i>' + e.n + '</i>' + e.sym + '</button>';
     }
   }
-  h += '</div><div class="ptlegend muted"><span class="pt found" style="background:#ffd84a"></span> isolated <span class="pt avail"></span> obtainable now <span class="pt later"></span> later phase</div>';
+  h += '</div><div class="ptlegend muted"><span class="pt found" style="background:#ffd84a"></span> isolated <span class="pt avail"></span> obtainable now' + (Object.keys(LATER_PHASE).length ? ' <span class="pt later"></span> later phase' : '') + '</div>';
   return h;
 }
 

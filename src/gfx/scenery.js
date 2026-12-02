@@ -136,6 +136,13 @@ export function building(id, state) {
       [[66, 40], [66, 54], [59, 47], [73, 47]].forEach(function (p) { rect(ctx, p[0] - 1, p[1] - 1, 3, 3, OL); px(ctx, p[0], p[1], '#ffd84a'); });
       break;
     }
+    case 'fusion': case 'accelerator': {
+      // phase 3 structures (sprites.js); hand-drawn, no polish pass
+      const src = spriteCanvas(id === 'fusion' ? 'fusion_bld' : 'accel_bld');
+      c = canvas(src.width, src.height); c.getContext('2d').drawImage(src, 0, 0);
+      B[key] = c;
+      return c;
+    }
     case 'reactor': {
       // phase 2 structure (sprites.js); hand-drawn, no polish pass
       c = canvas(64, 56); c.getContext('2d').drawImage(spriteCanvas('reactor_bld'), 0, 0);

@@ -14,11 +14,13 @@ export const CATS = [
   { id: 'chem', name: 'Chemicals' },
   { id: 'material', name: 'Materials' },
   { id: 'component', name: 'Components' },
+  { id: 'synthetic', name: 'Synthetic Elements' },
   { id: 'note', name: 'Field Notes' }
 ];
 
 import { P1_MINERALS, P1_ELEMENTS, P1_FORMS, FORM_ICON, FORM_ABOUT, P1_CRUSHABLE, ELEMENT_OF } from './phase1.js';
 import { P2_MINERALS, P2_INTER, P2_ELEMENTS, P2_FORMS, P2_CRUSHABLE, P2_NOTES } from './phase2.js';
+import { P3_INTER, P3_ELEMENTS, P3_NOTES } from './phase3.js';
 
 const W = 'https://en.wikipedia.org/wiki/';
 
@@ -661,6 +663,8 @@ const LIST = [
 P1_MINERALS.concat(P1_ELEMENTS).forEach(function (it) { LIST.push(it); });
 // phase 2: rare earths, PGMs, by-product metals, uranium fuel cycle (src/data/phase2.js)
 P2_MINERALS.concat(P2_INTER, P2_ELEMENTS, P2_NOTES).forEach(function (it) { LIST.push(it); });
+// phase 3: synthetic elements, fusion fuel, beam materials (src/data/phase3.js)
+P3_INTER.concat(P3_ELEMENTS, P3_NOTES).forEach(function (it) { LIST.push(it); });
 LIST.forEach(function (it) { if (ELEMENT_OF[it.id]) it.el = ELEMENT_OF[it.id]; });
 
 // Crushed ores (GregTech-style ore doubling). Generated, hidden from the encyclopedia.
