@@ -4,7 +4,8 @@ Back to [INDEX](INDEX.md). Owner's idea (Dec 2026): every one of the 118 element
 
 ## Status
 - **Phase 1 — done (Dec 2026).** 47 elements obtainable. Code: `src/data/phase1.js` (minerals, element items, forms, machines, recipes, ores, veins, scatter, `LATER_PHASE`), merged by items.js / recipes.js / worlds.js. Periodic table view: Encyclopedia → Periodic Table (`encyclopedia.js periodicTableHTML`). Quests q_press, q_mg, q_air, q_alumino, q_el30, q_el47.
-- Phase 2, 3: not started.
+- **Phase 2 — done (Dec 2026).** 94 elements obtainable. Code: `src/data/phase2.js` (8 minerals, fuel-cycle/refinery intermediates, 47 element items, Hydrometallurgy Plant / Gas Centrifuge Cascade / Nuclear Reactor, ~70 recipes, 8 veins + monazite/uraninite scatter, notes n_radio + n_carbonatite). Radiation: `src/game/radiation.js`. Reactor structure billboard at the base (`buildings[].requires`). Quests q_nd, q_yellow, q_shield, q_reactor, q_pu, q_el94.
+- Phase 3 (synthetic: At, Fr, Bk–Og; particle accelerator + fusion reactor): not started.
 
 ## Owner's decisions (2026-12-02)
 - **Phased rollout**: each phase ships playable.

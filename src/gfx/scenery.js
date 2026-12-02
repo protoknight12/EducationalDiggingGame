@@ -136,6 +136,12 @@ export function building(id, state) {
       [[66, 40], [66, 54], [59, 47], [73, 47]].forEach(function (p) { rect(ctx, p[0] - 1, p[1] - 1, 3, 3, OL); px(ctx, p[0], p[1], '#ffd84a'); });
       break;
     }
+    case 'reactor': {
+      // phase 2 structure (sprites.js); hand-drawn, no polish pass
+      c = canvas(64, 56); c.getContext('2d').drawImage(spriteCanvas('reactor_bld'), 0, 0);
+      B[key] = c;
+      return c;
+    }
     case 'lab': {
       // hand-drawn in the pixel-art editor (see sprites.js); already shaded, so skip polish
       c = canvas(64, 48); c.getContext('2d').drawImage(spriteCanvas('lab'), 0, 0);

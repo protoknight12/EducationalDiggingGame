@@ -12,6 +12,11 @@ Back to [INDEX](INDEX.md). Files: `src/data/*.js`, `src/game/state.js`. Related:
 - Forms (`cat: 'form'`, hidden from the encyclopedia, like crushed ores): `dust_aluminium`, `dust_magnesium`, `plate_iron`, `plate_steel`, `plate_copper`, `gear_steel` — generated from `P1_FORMS`, coloured like the base metal. Add forms **only when a recipe needs them** (owner).
 - New machines: Press (plates/gears), Evaporation Pond (bittern), Air Separator (N₂/O₂/Ar/Ne/Kr/Xe). New minerals + `bittern`; 26 element items; 14 Earth veins + zircon scatter.
 
+### Phase 2 (`phase2.js`)
+- New item fields: `rad` (radiation per unit), `half` (half-life, game s), `decayTo`. Form `dust_iron` (Haber catalyst).
+- Machines: `leach` (Hydrometallurgy Plant — all leaching/solvent extraction, PGM refining, reprocessing), `centrifuge` (UF₆ enrichment), `reactor` (irradiation; each run uses a fuel rod; `structure: true`).
+- Chains: uraninite → yellowcake (+ residue → radium/protactinium/radon) → UF₆ → enriched UF₆ → UO₂ pellets → fuel rods; reactor breeds Pu, Po, Ac, Cm; PUREX of spent fuel → U/Pu/Np, Tc/Pm; aged Pu → Am. Rare earths: crack bastnäsite/monazite (light) or xenotime (heavy) → solvent extraction + calcium reduction per element. PGMs from pentlandite or platinum + aqua regia. By-products: Ga (Bayer), Cd/In/Ge (zinc), Se/Te (copper anode slime), Re (molybdenite), Tl (pyrite), Sc (ilmenite), Hf (zircon), Rb (lepidolite), Cs (pollucite).
+
 ## Recipes (`recipes.js`)
 `MACHINES` (cost, coins) and `RECIPES` `{id, m, in:[[id,n,altCrushed?]], out, t, eq, note}`; `'#fuel'` = coal or charcoal. New recipes: azurite→3Cu, sphalerite→Zn, stibnite+Fe→Sb, cinnabar→Hg, gypsum→plaster, brass, magnetite→3Fe, chalcopyrite+sand→Cu+S, fluorite-fluxed steel, pyrite→H₂SO₄+hematite. Lead–acid cells now need antimony; Launch Pad needs plaster; Hydraulic Drive needs brass.
 

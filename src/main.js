@@ -6,6 +6,7 @@ import { TRAVEL, WORLDS } from './data/worlds.js';
 import { QUESTS } from './data/quests.js';
 import { newState, recomputeStats, saveLocal, loadLocal, clearLocal, addStorage, questHelpers, currentQuest, pay } from './game/state.js';
 import { World } from './game/voxel.js';
+import { tickRadiation } from './game/radiation.js';
 import { P, updatePlayer, spawnPlayer, restorePlayer, snapshotPlayer, spawnDrop, EYE, clearDrops } from './game/player.js';
 import { tickFactory } from './game/factory.js';
 import { initRender, resizeRender, render, setWorld, renderState, setBillboardCanvas, burst, clearXray } from './game/render3d.js';
@@ -113,6 +114,7 @@ G.interact = function (near) {
       else hint('Build the Launch Pad in the Factory first, then research a rocket in the Lab.');
       break;
     case 'lander': openPanel('travel'); break;
+    case 'reactor': openPanel('factory', 'machines'); break;
     default: openPanel('inv'); break;
   }
 };
@@ -274,6 +276,7 @@ function update(dt) {
     else if (consume('quests')) openPanel('quests');
     const steps = Math.max(1, Math.ceil(dt / (1 / 60)));
     for (let i = 0; i < steps; i++) updatePlayer(G, dt / steps);
+    tickRadiation(G, dt);
   } else if (G.started && G.paused) {
     // like Minecraft: the same key (E / I / Esc) closes the inventory
     if (consume('menu') || (inInventory() && (consume('action') || consume('inventory')))) closePanel();

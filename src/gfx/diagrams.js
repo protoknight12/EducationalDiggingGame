@@ -203,6 +203,8 @@ const MOLS = {
   o2: { atoms: [['O', -20, 0], ['O', 20, 0]], bonds: [[0, 1, 2]] },
   cl2: { atoms: [['Cl', -22, 0], ['Cl', 22, 0]], bonds: [[0, 1]] },
   h2so4: { atoms: [['S', 0, 0], ['O', -32, -26], ['O', 32, -26], ['O', -32, 26], ['O', 32, 26], ['H', -58, 36], ['H', 58, 36]], bonds: [[0, 1, 2], [0, 2, 2], [0, 3], [0, 4], [3, 5], [4, 6]] },
+  hcl: { atoms: [['Cl', -14, 0], ['H', 26, 0]], bonds: [[0, 1]], note: 'polar: Cl pulls the electrons' },
+  nh3: { atoms: [['N', 0, -6], ['H', -36, 22], ['H', 36, 22], ['H', 0, 34]], bonds: [[0, 1], [0, 2], [0, 3]], note: 'trigonal pyramid, 107°' },
   ticl4: { atoms: [['Ti', 0, 4], ['Cl', 0, -44], ['Cl', -42, 26], ['Cl', 42, 26], ['Cl', 0, 40]], bonds: [[0, 1], [0, 2], [0, 3], [0, 4]], note: 'tetrahedral' }
 };
 function drawMolecule(ctx, W, H, key) {

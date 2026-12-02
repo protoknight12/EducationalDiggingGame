@@ -276,6 +276,10 @@ export function render(G, view, dt) {
   R.yaw = view.yaw;
   updateChunks(view.x, view.y, view.z);
   for (let i = 0; i < R.billboards.length; i++) R.billboards[i].rotation.y = view.yaw;
+  // structures that only exist once built (phase 2: Nuclear Reactor)
+  R.world.def.buildings.forEach(function (b) {
+    if (b.requires && b._bb) b._bb.visible = !!(G.st.machines[b.requires] && G.st.machines[b.requires].built);
+  });
   if (R.border) {
     const ww = R.world.w, wd = R.world.d;
     const dist = [view.x - 1, ww - 1 - view.x, view.z - 1, wd - 1 - view.z];

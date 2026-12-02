@@ -355,7 +355,6 @@ export const P1_VEINS = [
 
 // Elements still to come (kb/elements-plan.md) — shown in the periodic table as "coming in phase N".
 export const LATER_PHASE = {};
-('Sc Ga Ge Se Rb Y Nb Tc Ru Rh Pd Cd In Te Cs La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta Re Os Ir Tl Po Rn Ra Ac Th Pa U Np Pu Am Cm').split(' ').forEach(function (s) { LATER_PHASE[s] = 2; });
 ('At Fr Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og').split(' ').forEach(function (s) { LATER_PHASE[s] = 3; });
 export const PHASE_NAME = { 2: 'Phase 2: rare & radioactive elements (leaching, centrifuge, nuclear reactor)', 3: 'Phase 3: synthetic elements (particle accelerator & fusion reactor)' };
 

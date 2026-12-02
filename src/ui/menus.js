@@ -246,7 +246,8 @@ function factoryBuild() {
 const NX = 92, NY = 84, OX = 8, OY = 22;
 function labTree() {
   const st = G.st;
-  const W = OX * 2 + BRANCHES.length * NX, H = OY + 5 * NY + 10;
+  const rows = SKILLS.reduce(function (m, s) { return Math.max(m, s.row + 1); }, 5);
+  const W = OX * 2 + BRANCHES.length * NX, H = OY + rows * NY + 10;
   let lines = '';
   SKILLS.forEach(function (s) {
     s.req.forEach(function (rid) {

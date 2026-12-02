@@ -26,3 +26,10 @@ Dig (any direction) → drops fly into **cargo** → cargo full → thrust back 
 
 ## Other
 Teleport Beacon (T) → base. Dynamite (X) → 3×3×3 at the target, up to Mohs 7. Scanner (Q, Ruby Laser skill) → x-ray points for nearest 380 ores within 14 blocks. Geologist's Eye → random sparkles of ores within 5 blocks through walls. Machines tick while you play and up to 2 h offline.
+
+
+## Radiation (phase 2, `src/game/radiation.js`)
+- Items with `rad` (per unit) hurt the hull while in **cargo**: dose = Σ rad × count × (1 − `stat.radShield`); damage = dose × 0.5 HP/s (quiet hurt, Geiger clicks `sfx.geiger`, hint every 25 s). Base storage is shielded.
+- Shielding research (Lab → Hull): `h_lead` Lead-Lined Cargo Bay (radShield 0.7), `h_boron` Borated Shielding (0.95).
+- Short-lived isotopes have `half` (game seconds) and `decayTo`: polonium 600 s → lead, radon 90 s → gone. Decay is per unit, once a second, in storage and cargo (feed message).
+- Typical rad values: uraninite/yellowcake 0.06, fuel rod 0.3, spent fuel 2, radium/radon 1, polonium 1.5, curium 1.2.

@@ -28,6 +28,9 @@ Each vein def: `{ id, name, note?, shape, y:[min,max] rows, hosts:[T...], count 
 - `NOTE_TRIGGERS` (worlds.js): first dig of a mineral unlocks a Field Note (n_hydro, n_mvt, n_evaporite, n_supergene, n_porphyry…).
 - `check.mjs` enforces 1–3 minerals per vein and that every vein mineral actually generates.
 
+## Periodic-table veins
+Phase 1 + 2 veins live in `phase1.js` / `phase2.js` (`P*_VEINS`, `P*_SCATTER`, host sets resolved in worlds.js `HOSTSETS`) and are appended to Earth. Phase 2 adds pitchblende (uraninite + fluorite), unconformity uranium, monazite placer, carbonatites (bastnäsite + baryte + fluorite; pyrochlore + apatite), xenotime–zircon, LCT (lepidolite + pollucite + spodumene) and Ta–Sn pegmatites, plus monazite/uraninite scatter in granite.
+
 ## Rarity ("1 in N", REx-style)
 `World.countOres()` after generation; `world.rarity(item)` = solid breakable blocks / count. Shown in the pickup feed ("1/5,000"), a "RARE FIND!" toast at ≥1/1500 (`G.foundOre`), and the encyclopedia "Where to find it" (for visited worlds; other worlds are generated once and cached by `G.rarity`). Typical Earth values: coal ~1/120, quartz ~1/100, malachite ~1/700, ruby ~1/5700, diamond ~1/18000.
 

@@ -14,3 +14,5 @@ Discovery-unlocked entries: formula, composition bar (from `elements.js`), struc
 
 ## Encyclopedia → Periodic Table
 First book tab (`ptable`, default when opening the book). 18-column grid from `ELEMENTS[*].p/g`; cell states: **found** (element item discovered, filled with the Jmol colour), **avail** (item exists, not yet discovered), **later** (phase 2/3, `LATER_PHASE`). Tapping a cell (`ptel`) shows an info card (Z, mass, state) with a link to the item entry or the phase it arrives in. Counter `elementsFound()` also feeds quests via `questHelpers.elements()`.
+
+- Lab tree height follows the deepest skill row (Hull branch now has 7 rows with the radiation shielding skills).

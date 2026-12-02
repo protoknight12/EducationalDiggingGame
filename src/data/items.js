@@ -18,6 +18,7 @@ export const CATS = [
 ];
 
 import { P1_MINERALS, P1_ELEMENTS, P1_FORMS, FORM_ICON, FORM_ABOUT, P1_CRUSHABLE, ELEMENT_OF } from './phase1.js';
+import { P2_MINERALS, P2_INTER, P2_ELEMENTS, P2_FORMS, P2_CRUSHABLE, P2_NOTES } from './phase2.js';
 
 const W = 'https://en.wikipedia.org/wiki/';
 
@@ -658,10 +659,12 @@ const LIST = [
 
 // Periodic-table update, phase 1: new minerals + element items (src/data/phase1.js)
 P1_MINERALS.concat(P1_ELEMENTS).forEach(function (it) { LIST.push(it); });
+// phase 2: rare earths, PGMs, by-product metals, uranium fuel cycle (src/data/phase2.js)
+P2_MINERALS.concat(P2_INTER, P2_ELEMENTS, P2_NOTES).forEach(function (it) { LIST.push(it); });
 LIST.forEach(function (it) { if (ELEMENT_OF[it.id]) it.el = ELEMENT_OF[it.id]; });
 
 // Crushed ores (GregTech-style ore doubling). Generated, hidden from the encyclopedia.
-const CRUSHABLE = ['malachite', 'azurite', 'cassiterite', 'hematite', 'magnetite', 'galena', 'sphalerite', 'chalcopyrite', 'stibnite', 'cinnabar', 'bauxite', 'wolframite', 'spodumene', 'ilmenite', 'kamacite'].concat(P1_CRUSHABLE);
+const CRUSHABLE = ['malachite', 'azurite', 'cassiterite', 'hematite', 'magnetite', 'galena', 'sphalerite', 'chalcopyrite', 'stibnite', 'cinnabar', 'bauxite', 'wolframite', 'spodumene', 'ilmenite', 'kamacite'].concat(P1_CRUSHABLE, P2_CRUSHABLE);
 
 export const ITEMS = {};
 LIST.forEach(function (it) {
@@ -679,7 +682,7 @@ CRUSHABLE.forEach(function (id) {
 });
 export const CRUSHABLE_IDS = CRUSHABLE;
 // Material forms (GregTech-style): dust / plate / gear of a base metal, coloured like it.
-P1_FORMS.forEach(function (f) {
+P1_FORMS.concat(P2_FORMS).forEach(function (f) {
   const base = ITEMS[f[0]], id = f[1] + '_' + f[0];
   ITEMS[id] = {
     id: id, name: f[2], cat: 'form', form: f[1], parent: f[0], formula: base.formula, icon: FORM_ICON[f[1]], pal: base.pal,

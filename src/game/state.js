@@ -61,7 +61,7 @@ export function recomputeStats(st) {
   const s = {
     drillPower: 4, drillSpeed: 1, hullMax: 100, cargoMax: 16, moveSpeed: 1, thrust: 1,
     light: 9, sellMult: 1, machineSpeed: 1, chemSpeed: 1, fallDmg: 1, heatDmg: 1,
-    veinMine: 0, areaChance: 0, blastChance: 0,
+    veinMine: 0, areaChance: 0, blastChance: 0, radShield: 0,
     geo: false, scanner: false, moon: false, asteroid: false
   };
   SKILLS.forEach(function (sk) {

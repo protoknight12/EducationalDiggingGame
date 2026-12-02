@@ -23,6 +23,9 @@ export const QUESTS = [
   { id: 'q_chem', title: 'Build the Chemical Reactor', hint: 'Needs lead, glass and steel.', reward: 150, check: function (g) { return g.built('chem'); } },
   { id: 'q_air', title: 'Build the Air Separator, bottle Argon', hint: 'Needs steel plates, steel gears, copper plates and motors. It distils liquid air: N₂, O₂, Ar — and traces of Ne, Kr, Xe.', reward: 200, check: function (g) { return g.made('argon') >= 1; } },
   { id: 'q_alumino', title: 'Thermite! Make Chromium or Manganese', hint: 'Crush Aluminium into powder, then Chromite or Pyrolusite + Al powder in the Blast Furnace (aluminothermic reduction).', reward: 220, check: function (g) { return g.made('chromium') >= 1 || g.made('manganese') >= 1; } },
+  { id: 'q_nd', title: 'Separate a rare earth: make Neodymium', hint: 'Build the Hydrometallurgy Plant. Crack Bastnäsite or Monazite (deep carbonatite blobs, beach sands) into light rare-earth concentrate, then solvent-extract Neodymium with Calcium.', reward: 300, check: function (g) { return g.made('neodymium') >= 1; } },
+  { id: 'q_yellow', title: 'Mill uranium ore into Yellowcake', hint: 'Black Uraninite sits in pitchblende veins (with fluorite) deep in granite and basalt. Careful: it is radioactive — unload it quickly! Leach it with H₂SO₄ in the Hydrometallurgy Plant.', reward: 300, check: function (g) { return g.made('yellowcake') >= 1; } },
+  { id: 'q_shield', title: 'Research Lead-Lined Cargo Bay', hint: 'Lab → Hull. Cuts radiation damage from your cargo by 70%.', reward: 250, check: function (g) { return g.skill('h_lead'); } },
   { id: 'q_al', title: 'Make 4 Aluminium', hint: 'Bauxite + NaOH → Alumina (reactor), Alumina + Graphite → Aluminium (electrolyzer).', reward: 200, check: function (g) { return g.made('aluminium') >= 4; } },
   { id: 'q_wc', title: 'Make Tungsten Carbide', hint: 'Wolframite + NaOH → WO₃ → + H₂ → W → + graphite → WC.', reward: 250, check: function (g) { return g.made('wc') >= 1; } },
   { id: 'q_drill4', title: 'Research the Tungsten Carbide Drill', hint: 'Mohs 9: emeralds and rubies!', reward: 300, check: function (g) { return g.skill('d_tc'); } },
@@ -30,9 +33,12 @@ export const QUESTS = [
   { id: 'q_moon', title: 'Fly to the Moon', hint: 'Use the Rocket Pad. Fuel: 4 H₂ + 2 O₂.', reward: 300, check: function (g) { return g.visited('moon'); } },
   { id: 'q_he3', title: 'Collect 4 Helium-3', hint: 'Glowing grains in the lunar regolith, right below the lander.', reward: 300, check: function (g) { return g.total('he3') >= 4; } },
   { id: 'q_ti', title: 'Make Titanium', hint: 'Ilmenite + Cl₂ + C → TiCl₄, then TiCl₄ + 4 Na → Ti.', reward: 500, check: function (g) { return g.made('titanium') >= 1; } },
+  { id: 'q_reactor', title: 'Build the Nuclear Reactor', hint: 'Needs Control Rods (boron carbide) — and to run it you need Fuel Rods: Yellowcake → UF₆ → enrich in the Gas Centrifuge → UO₂ pellets → Zircaloy rods. It appears at your base when built.', reward: 1500, check: function (g) { return g.built('reactor'); } },
+  { id: 'q_pu', title: 'Breed Plutonium', hint: 'Reactor: Uranium + a Fuel Rod → Plutonium (U-238 captures a neutron and decays twice).', reward: 1500, check: function (g) { return g.made('plutonium') >= 1; } },
   { id: 'q_asteroid', title: 'Land on the asteroid', hint: 'Rocket Mk II needs titanium.', reward: 600, check: function (g) { return g.visited('asteroid'); } },
   { id: 'q_diamond', title: 'Dig a natural Diamond', hint: 'HPHT-press graphite into diamond for a Diamond Drill, then explore the kimberlite pipes.', reward: 1000, check: function (g) { return g.stat('dug_diamond') >= 1; } },
   { id: 'q_el30', title: 'Isolate 30 elements', hint: 'Encyclopedia → Periodic Table shows what you have. Air, brine, aluminothermy and the Kroll process unlock most of them.', reward: 1200, check: function (g) { return g.elements() >= 30; } },
   { id: 'q_el47', title: 'Isolate all 47 Phase 1 elements', hint: 'Every element obtainable right now — including xenon (air), iodine (bittern) and silver (Parkes process or five-element veins).', reward: 2500, check: function (g) { return g.elements() >= 47; } },
+  { id: 'q_el94', title: 'Isolate all 94 Phase 2 elements', hint: 'Rare earths (solvent extraction), platinum-group metals, by-products like gallium and indium, and the actinides up to curium from the reactor.', reward: 6000, check: function (g) { return g.elements() >= 94; } },
   { id: 'q_ency', title: 'Complete the Encyclopedia', hint: 'Discover every entry.', reward: 2000, check: function (g) { return g.encyDone(); } }
 ];

@@ -42,6 +42,10 @@ export const SKILLS = [
     fx: { mul: { heatDmg: 0.3 } }, desc: '-70% magma damage.' },
   { id: 'h_ti', name: 'Titanium Frame', col: 3, row: 4, req: ['h_steel'], cost: [['titanium', 8]], coins: 3000,
     fx: { set: { hullMax: 450 } }, desc: 'Hull 450.' },
+  { id: 'h_lead', name: 'Lead-Lined Cargo Bay', col: 3, row: 5, req: ['h_steel'], cost: [['lead', 24], ['plate_steel', 4]], coins: 800,
+    fx: { set: { radShield: 0.7 } }, desc: 'Lead absorbs gamma rays: radioactive cargo does 70% less hull damage.' },
+  { id: 'h_boron', name: 'Borated Shielding', col: 3, row: 6, req: ['h_lead'], cost: [['boron', 6], ['tungsten', 4], ['rubber', 6]], coins: 3000,
+    fx: { set: { radShield: 0.95 } }, desc: 'Boron soaks up neutrons, tungsten stops gammas, rubber (hydrogen-rich) slows neutrons: 95% less radiation damage.' },
   // Cargo
   { id: 'c_crates', name: 'Wooden Crates', col: 4, row: 0, req: [], cost: [['wood', 12]], coins: 30,
     fx: { add: { cargoMax: 6 } }, desc: '+6 cargo slots.' },

@@ -5,6 +5,7 @@
 // See kb/worldgen.md for how veins are generated.
 
 import { P1_ORES, P1_VEINS, P1_SCATTER } from './phase1.js';
+import { P2_ORES, P2_VEINS, P2_SCATTER } from './phase2.js';
 
 export const T = { AIR: 0, SOIL: 1, CLAY: 2, SAND: 3, LIME: 4, SANDST: 5, GRANITE: 6, BASALT: 7, KIMB: 8, PERID: 9, MAGMA: 10, REGO: 11, ANORTH: 12, CHOND: 13, CORE: 14, PAD: 15 };
 
@@ -72,7 +73,7 @@ OR('ilmenite', 5, 'blob');
 OR('he3', 1.5, 'gas');
 OR('kamacite', 4, 'blob');
 
-P1_ORES.forEach(function (o) { OR(o[0], o[1], o[2]); });
+P1_ORES.concat(P2_ORES).forEach(function (o) { OR(o[0], o[1], o[2]); });
 const SED = [T.LIME, T.SANDST];
 const SHALLOW = [T.SOIL, T.CLAY, T.LIME, T.SANDST];
 
@@ -91,7 +92,9 @@ export const WORLDS = {
       { id: 'market', name: 'Market', x: 26, z: 21 },
       { id: 'factory', name: 'Factory', x: 32.5, z: 21 },
       { id: 'lab', name: 'Research Lab', x: 39, z: 21 },
-      { id: 'rocket', name: 'Rocket Pad', x: 45, z: 21 }
+      { id: 'rocket', name: 'Rocket Pad', x: 45, z: 21 },
+      // phase 2 structure: only shown (and usable) once the Nuclear Reactor is built in the Factory
+      { id: 'reactor', name: 'Nuclear Reactor', x: 42, z: 27.5, requires: 'reactor' }
     ],
     trees: [
       { x: 18, z: 36, kind: 'oak' }, { x: 22, z: 40, kind: 'oak' }, { x: 28, z: 35, kind: 'oak' },
@@ -159,8 +162,8 @@ const HOSTSETS = {
   SED: SED, SHALLOW: SHALLOW, LIME: [T.LIME], SAND: [T.SAND], GRANITE: [T.GRANITE], BASALT: [T.BASALT],
   GRANITE_BASALT: [T.GRANITE, T.BASALT], LIME_GRANITE: [T.LIME, T.SANDST, T.GRANITE], BASALT_KIMB: [T.BASALT, T.KIMB]
 };
-P1_VEINS.forEach(function (v) { WORLDS.earth.veins.push(Object.assign({}, v, { hosts: HOSTSETS[v.hosts] })); });
-P1_SCATTER.forEach(function (sc) { WORLDS.earth.scatter.push(Object.assign({}, sc, { hosts: HOSTSETS[sc.hosts] })); });
+P1_VEINS.concat(P2_VEINS).forEach(function (v) { WORLDS.earth.veins.push(Object.assign({}, v, { hosts: HOSTSETS[v.hosts] })); });
+P1_SCATTER.concat(P2_SCATTER).forEach(function (sc) { WORLDS.earth.scatter.push(Object.assign({}, sc, { hosts: HOSTSETS[sc.hosts] })); });
 
 export const TRAVEL = {
   earth: { fuel: [], need: null },

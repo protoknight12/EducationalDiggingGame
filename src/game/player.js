@@ -215,6 +215,7 @@ function nearThing(G) {
   const def = G.world.def;
   let best = null, bd = 1e9;
   def.buildings.forEach(function (b) {
+    if (b.requires && !(G.st.machines[b.requires] && G.st.machines[b.requires].built)) return;
     const dx = P.x - b.x, dz = P.z - b.z, d = Math.sqrt(dx * dx + dz * dz);
     const r = b.id === 'pad' ? 1.6 : 3.2;
     if (d < r && d < bd) { bd = d; best = { kind: 'building', b: b }; }

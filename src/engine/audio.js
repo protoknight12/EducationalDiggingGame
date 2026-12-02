@@ -55,6 +55,7 @@ export const sfx = {
   boom: function () { noise(0.5, 120, 0.45); tone(60, 0.4, 'sawtooth', 0.2, 0.4); },
   launch: function () { noise(1.6, 150, 0.35); tone(80, 1.5, 'sawtooth', 0.15, 3); },
   scan: function () { tone(400, 0.5, 'sine', 0.15, 4); },
+  geiger: function () { noise(0.012, 2400 + Math.random() * 1200, 0.09); },
   teleport: function () { tone(300, 0.4, 'sine', 0.18, 6); tone(600, 0.4, 'sine', 0.1, 4, 0.1); }
 };
 
